@@ -50,7 +50,7 @@
 .panel-cms-featured{display:inline-block;margin-left:8px;padding:3px 6px;border-radius:3px;background:#eaf3ff;color:var(--panel-blue);font-size:8px;font-weight:700}
 .panel-cms-status{display:inline-flex;padding:4px 8px;border-radius:20px;background:#f0f2f5;color:#7e8b9b;font-size:9px;font-weight:700}
 .panel-cms-status.is-published{background:#e8f7ef;color:#21834d}
-.panel-cms-actions{display:flex;gap:10px}
+.panel-cms-actions{gap:10px}
 .panel-cms-actions a{color:var(--panel-blue);font-size:10px;font-weight:700}
 .panel-cms-actions a:last-child{color:#a83c3c}
 .panel-cms-table th,.panel-cms-table td{vertical-align:middle}
