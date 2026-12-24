@@ -1,0 +1,99 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Découvrez NIVOX, une équipe engagée pour une communication utile et des solutions numériques adaptées aux entreprises.">
+  <meta name="theme-color" content="#071321">
+  <title>À propos — NIVOX, la voix de votre projet</title>
+  <link rel="icon" type="image/png" href="{% static 'images/fiveicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <script src="{% static 'vendor/lucide-1.94.0.umd.js' %}" defer></script>
+  <script src="{% static 'vendor/gsap-3.15.1.min.js' %}" defer></script>
+  <script src="{% static 'vendor/ScrollTrigger-3.15.1.min.js' %}" defer></script>
+  <script src="{% static 'vendor/lenis-1.3.31.min.js' %}" defer></script>
+  <script src="{% static 'js/site.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  {% with active_nav="a_propos" %}{% include "partials/site_header.html" %}{% endwith %}
+
+  <main id="contenu" class="about-page">
+    <section class="about-hero" aria-labelledby="about-title">
+      <div class="about-hero-image" role="img" aria-label="Espace de travail moderne et lumineux"></div>
+      <div class="about-hero-shade"></div>
+      <div class="container about-hero-content">
+        <p class="eyebrow" data-reveal="fade"><span class="eyebrow-dot"></span> À propos de NIVOX</p>
+        <h1 id="about-title" data-reveal="words">Le numérique<br>au service du <em>réel.</em></h1>
+        <p class="about-hero-lead" data-reveal="fade">Nous aidons les organisations à faire avancer leurs idées grâce à la communication, à la création et aux technologies numériques.</p>
+        <a class="button" href="#notre-approche">Découvrir notre approche <i data-lucide="arrow-down" aria-hidden="true"></i></a>
+      </div>
+      <span class="about-hero-index" aria-hidden="true">NIVOX SARL <span></span> COMMUNICATION · CRÉATION · NUMÉRIQUE</span>
+    </section>
+
+    <section class="about-introduction section" aria-labelledby="about-intro-title">
+      <div class="container about-intro-grid">
+        <div>
+          <p class="eyebrow eyebrow-blue" data-reveal="fade">Notre raison d’être <span class="eyebrow-rule"></span></p>
+          <h2 id="about-intro-title" data-reveal="words">Rendre les idées<br><em>concrètes et utiles.</em></h2>
+        </div>
+        <div class="about-intro-copy" data-reveal="fade">
+          <p class="lead">Chaque organisation a une vision. Notre rôle est de l’aider à trouver sa forme et sa place.</p>
+          <p>NIVOX réunit conseil, création et savoir-faire numérique pour imaginer des réponses adaptées aux besoins réels. Du cadrage d’une idée à sa mise en œuvre, nous cherchons à rendre chaque étape claire, cohérente et utile.</p>
+          <a class="text-link" href="{% url 'pages:services' %}">Explorer nos services <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-approach section" id="notre-approche" aria-labelledby="approach-title">
+      <div class="container">
+        <div class="about-approach-heading">
+          <div><p class="eyebrow eyebrow-blue" data-reveal="fade">Notre approche <span class="eyebrow-rule"></span></p><h2 id="approach-title" data-reveal="words">De l’écoute<br><em>à l’impact.</em></h2></div>
+          <p data-reveal="fade">Une démarche simple pour construire des solutions qui ont du sens, et qui peuvent évoluer avec vos ambitions.</p>
+        </div>
+        <div class="about-steps" data-stagger>
+          <article class="about-step"><span class="about-step-number">01</span><i data-lucide="ear" aria-hidden="true"></i><h3>Comprendre</h3><p>Prendre le temps d’écouter votre contexte, vos objectifs et les personnes concernées.</p></article>
+          <article class="about-step"><span class="about-step-number">02</span><i data-lucide="compass" aria-hidden="true"></i><h3>Orienter</h3><p>Clarifier les priorités et choisir une direction adaptée à votre réalité.</p></article>
+          <article class="about-step"><span class="about-step-number">03</span><i data-lucide="layers-3" aria-hidden="true"></i><h3>Concevoir</h3><p>Relier stratégie, identité et technologie dans une expérience cohérente.</p></article>
+          <article class="about-step"><span class="about-step-number">04</span><i data-lucide="move-up-right" aria-hidden="true"></i><h3>Faire évoluer</h3><p>Accompagner la mise en œuvre et faire progresser la solution dans le temps.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-capabilities section" aria-labelledby="capabilities-title">
+      <div class="container about-capabilities-grid">
+        <div class="about-capabilities-visual" data-reveal="fade"><img src="{% static 'images/Studio créatif futuriste aux néons bleus.png' %}" alt="Studio créatif futuriste éclairé par des néons bleus" loading="lazy" width="1536" height="1024"><span>Des idées, des méthodes, des solutions.</span></div>
+        <div class="about-capabilities-copy"><p class="eyebrow eyebrow-blue" data-reveal="fade">Un regard transversal <span class="eyebrow-rule"></span></p><h2 id="capabilities-title" data-reveal="words">La créativité<br>rencontre la <em>technologie.</em></h2><p data-reveal="fade">Parce que les enjeux d’aujourd’hui se croisent, NIVOX associe les compétences nécessaires pour répondre à vos projets de façon globale.</p>
+          <ul class="about-capabilities-list" data-stagger>
+            <li><i data-lucide="code-xml" aria-hidden="true"></i><span><strong>Développement & plateformes</strong><small>Sites, applications et outils numériques.</small></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></li>
+            <li><i data-lucide="shield-check" aria-hidden="true"></i><span><strong>Infrastructures & sécurité</strong><small>Systèmes, réseaux, cloud et cybersécurité.</small></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></li>
+            <li><i data-lucide="brain-circuit" aria-hidden="true"></i><span><strong>IA, data & formation</strong><small>Automatisation, analyse et montée en compétence.</small></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></li>
+            <li><i data-lucide="pen-tool" aria-hidden="true"></i><span><strong>Communication & création</strong><small>Identité, design et contenus de marque.</small></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></li>
+          </ul>
+          <a class="text-link" href="{% url 'pages:services' %}">Voir tous nos services <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-values section" aria-labelledby="values-title">
+      <div class="container">
+        <div class="about-values-heading"><p class="eyebrow" data-reveal="fade"><span class="eyebrow-dot"></span> Ce qui nous guide</p><h2 id="values-title" data-reveal="words">Bien faire, ensemble.</h2><p data-reveal="fade">Une relation de travail exigeante, attentive et tournée vers le concret.</p></div>
+        <div class="about-values-grid" data-stagger>
+          <article><span>01</span><i data-lucide="lightbulb" aria-hidden="true"></i><h3>Innovation utile</h3><p>Choisir les idées et les outils qui apportent une vraie réponse.</p></article>
+          <article><span>02</span><i data-lucide="sparkles" aria-hidden="true"></i><h3>Créativité juste</h3><p>Donner à chaque projet une expression singulière et cohérente.</p></article>
+          <article><span>03</span><i data-lucide="scan-eye" aria-hidden="true"></i><h3>Exigence</h3><p>Soigner les choix, la réalisation et les détails qui comptent.</p></article>
+          <article><span>04</span><i data-lucide="handshake" aria-hidden="true"></i><h3>Proximité</h3><p>Avancer dans l’échange, avec attention aux besoins réels.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-cta" aria-labelledby="about-cta-title"><div class="container about-cta-inner"><div><p class="eyebrow" data-reveal="fade"><span class="eyebrow-dot"></span> Votre prochain chapitre</p><h2 id="about-cta-title" data-reveal="words">Une idée mérite<br><em>une conversation.</em></h2></div><a class="button button-light" href="{% url 'pages:accueil' %}#contact">Parlons de votre projet <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div></section>
+  </main>
+
+  {% include "partials/site_footer.html" %}
+</body>
+</html>

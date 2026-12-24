@@ -1,0 +1,46 @@
+<aside class="hero-showcase" aria-label="Vitrine des réalisations NIVOX">
+  <div class="iphone-device">
+    <div class="iphone-screen">
+      <span class="iphone-island" aria-hidden="true"></span>
+      <header class="showcase-header">
+        <span class="showcase-overline">Portfolio NIVOX</span>
+        <h2>Nos réalisations</h2>
+        <p>Des idées devenues concrètes.</p>
+      </header>
+      {% if hero_projects %}
+        <div class="showcase-filters" role="group" aria-label="Filtrer les réalisations">
+          <button type="button" class="is-active" data-project-filter="all" aria-pressed="true">Tous</button>
+          <button type="button" data-project-filter="image" aria-pressed="false">Affiches</button>
+          <button type="button" data-project-filter="video" aria-pressed="false">Vidéos</button>
+        </div>
+      {% endif %}
+      <div class="showcase-gallery" data-project-gallery tabindex="0" aria-label="Galerie des réalisations">
+        {% for project in hero_projects %}
+          <article class="showcase-card" data-showcase-card data-project-type="{{ project.media_type }}">
+            <div class="showcase-card-visual">
+              <img src="{{ project.cover.url }}" alt="{{ project.cover_alt }}" loading="lazy" decoding="async">
+              {% if project.media_type == "video" %}
+                <a class="showcase-play" href="{% if project.video_file %}{{ project.video_file.url }}{% else %}{{ project.video_url }}{% endif %}" target="_blank" rel="noopener noreferrer" aria-label="Lire la vidéo : {{ project.title }}">
+                  <i data-lucide="play" aria-hidden="true"></i>
+                </a>
+              {% endif %}
+              <span class="showcase-kind"><i data-lucide="{% if project.media_type == 'video' %}video{% else %}image{% endif %}" aria-hidden="true"></i>{{ project.get_media_type_display }}</span>
+            </div>
+            <div class="showcase-card-copy">
+              <span>{{ project.get_category_display }}</span>
+              <h3>{{ project.title }}</h3>
+            </div>
+          </article>
+        {% empty %}
+          <div class="showcase-empty">
+            <span class="showcase-empty-icon"><i data-lucide="sparkles" aria-hidden="true"></i></span>
+            <strong>La vitrine se prépare.</strong>
+            <p>Les prochaines créations NIVOX apparaîtront ici.</p>
+          </div>
+        {% endfor %}
+        {% if hero_projects %}<p class="showcase-no-results" data-showcase-no-results hidden>Aucun contenu dans ce filtre pour le moment.</p>{% endif %}
+      </div>
+      <div class="showcase-home-indicator" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
+</aside>

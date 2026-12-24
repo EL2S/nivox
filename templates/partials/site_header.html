@@ -1,0 +1,16 @@
+{% load static %}
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="{% url 'pages:accueil' %}" aria-label="NIVOX, accueil"><img src="{% static 'images/IMG_6198.PNG' %}" alt="NIVOX" width="250" height="167"></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+    <nav class="main-nav" id="navigation" aria-label="Navigation principale">
+      <a class="nav-link{% if active_nav == 'accueil' %} is-current{% endif %}" href="{% url 'pages:accueil' %}#accueil">Accueil</a>
+      <a class="nav-link{% if active_nav == 'a_propos' %} is-current{% endif %}" href="{% url 'pages:a_propos' %}"{% if active_nav == 'a_propos' %} aria-current="page"{% endif %}>À propos</a>
+      <a class="nav-link{% if active_nav == 'services' %} is-current{% endif %}" href="{% url 'pages:services' %}"{% if active_nav == 'services' %} aria-current="page"{% endif %}>Services</a>
+      <a class="nav-link{% if active_nav == 'realisations' %} is-current{% endif %}" href="{% url 'portfolio:liste' %}"{% if active_nav == 'realisations' %} aria-current="page"{% endif %}>Réalisations</a>
+      <a class="nav-link{% if active_nav == 'actualites' %} is-current{% endif %}" href="{% url 'actualites:liste' %}"{% if active_nav == 'actualites' %} aria-current="page"{% endif %}>Actualités</a>
+      <a class="nav-link" href="{% url 'pages:accueil' %}#contact">Contact</a>
+      <a class="button button-small nav-cta" href="{% url 'pages:accueil' %}#contact">Parlons de votre projet <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+    </nav>
+  </div>
+</header>

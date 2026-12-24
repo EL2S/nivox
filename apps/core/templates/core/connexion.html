@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071321">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Connexion au panel — NIVOX</title>
+  <link rel="icon" type="image/png" href="{% static 'images/fiveicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/panel.css' %}">
+  <script src="{% static 'vendor/lucide-1.94.0.umd.js' %}" defer></script>
+  <script src="{% static 'js/site.js' %}" defer></script>
+</head>
+<body class="panel-auth-page">
+  <main class="panel-auth-layout">
+    <section class="panel-auth-content" aria-labelledby="login-title">
+      <div class="panel-login-card">
+        <a class="panel-login-brand" href="{% url 'pages:accueil' %}" aria-label="Retour à l’accueil NIVOX"><img src="{% static 'images/IMG_6198.PNG' %}" alt="NIVOX" width="250" height="167"></a>
+        <p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="lock-keyhole" aria-hidden="true"></i> Accès sécurisé</p>
+        <h2 id="login-title">Content de vous revoir.</h2>
+        <p class="panel-login-intro">Connectez-vous à votre espace d’administration NIVOX.</p>
+        {% if form.non_field_errors %}<div class="panel-login-error" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i><div>{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div></div>{% endif %}
+        {% if form.username.errors or form.password.errors %}<div class="panel-login-error" role="alert"><i data-lucide="circle-alert" aria-hidden="true"></i><p>Vérifiez les informations saisies et réessayez.</p></div>{% endif %}
+        <form method="post" class="panel-login-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <div class="panel-field"><label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>{{ form.username }}</div>
+          <div class="panel-field"><label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>{{ form.password }}</div>
+          <button type="submit" class="panel-submit">Se connecter <i data-lucide="arrow-up-right" aria-hidden="true"></i></button>
+        </form>
+        <a class="panel-back-link" href="{% url 'pages:accueil' %}"><i data-lucide="arrow-left" aria-hidden="true"></i> Retour au site public</a>
+        <p class="panel-security-note"><i data-lucide="shield-check" aria-hidden="true"></i> Accès réservé aux membres autorisés de l’équipe.</p>
+      </div>
+      <span class="panel-copyright">© {% now "Y" %} NIVOX SARL</span>
+    </section>
+  </main>
+</body>
+</html>

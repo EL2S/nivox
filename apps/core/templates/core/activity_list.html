@@ -1,0 +1,6 @@
+{% extends "core/cms_base.html" %}
+{% block title %}Historique des activités{% endblock %}
+{% block panel_content %}
+<div class="panel-cms-heading"><div><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="history" aria-hidden="true"></i> Administration</p><h1>Historique des activités</h1><p>Les 100 dernières opérations importantes effectuées dans le panel.</p></div></div>
+<div class="panel-cms-table-wrap"><table class="panel-cms-table"><thead><tr><th>Date et heure</th><th>Utilisateur</th><th>Action</th><th>Élément</th><th>Détail</th></tr></thead><tbody>{% for activity in activities %}<tr><td>{{ activity.created_at|date:"d/m/Y H:i" }}</td><td>{{ activity.actor|default:"Compte supprimé" }}</td><td>{{ activity.get_action_display|default:activity.action }}</td><td>{{ activity.object_type }} {{ activity.object_id }}</td><td>{{ activity.description }}</td></tr>{% empty %}<tr><td class="panel-cms-empty" colspan="5">Aucune activité enregistrée.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

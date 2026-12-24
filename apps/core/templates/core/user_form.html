@@ -1,0 +1,6 @@
+{% extends "core/cms_base.html" %}
+{% block title %}{{ page_action }}{% endblock %}
+{% block panel_content %}
+<div class="panel-cms-heading"><div><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="user-round-pen" aria-hidden="true"></i> Gestion des accès</p><h1>{{ page_action }}</h1><p>Les mots de passe sont validés selon les règles de sécurité Django et ne sont jamais affichés.</p></div></div>
+<form class="panel-cms-form" method="post">{% csrf_token %}{% if form.non_field_errors %}<div class="panel-login-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}{% for field in form %}<div class="panel-admin-field{% if field.name == 'roles' %} panel-role-field{% endif %}">{{ field.errors }}{{ field.label_tag }}{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}<div class="panel-cms-form-actions"><button type="submit" class="panel-submit"><i data-lucide="check" aria-hidden="true"></i> Enregistrer</button><a class="panel-back-link" href="{% url 'core:panel_users' %}">Annuler</a></div></form>
+{% endblock %}

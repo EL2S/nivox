@@ -1,0 +1,11 @@
+{% extends "core/cms_base.html" %}
+{% block title %}{{ page_action }} — {{ resource_label }}{% endblock %}
+{% block panel_content %}
+  <div class="panel-cms-heading"><div><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="file-pen-line" aria-hidden="true"></i> {{ page_action }}</p><h1>{{ resource_label }}</h1><p>{{ form_help }}</p></div></div>
+  <form class="panel-cms-form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="panel-login-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {{ form.as_p }}
+    <div class="panel-cms-form-actions"><button type="submit" class="panel-submit"><i data-lucide="check" aria-hidden="true"></i> Enregistrer</button><a class="panel-back-link" href="{{ list_url }}">Annuler</a></div>
+  </form>
+{% endblock %}

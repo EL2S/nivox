@@ -1,0 +1,5 @@
+{% extends "core/cms_base.html" %}
+{% block title %}Supprimer — {{ resource_label }}{% endblock %}
+{% block panel_content %}
+  <section class="panel-delete-card"><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="triangle-alert" aria-hidden="true"></i> Confirmation</p><h1>Supprimer ce contenu ?</h1><p>« {{ object.title }} » sera retiré du site et supprimé du panel. Cette action ne peut pas être annulée.</p><form method="post">{% csrf_token %}<button class="panel-delete-button" type="submit">Supprimer définitivement</button><a class="panel-back-link" href="{{ list_url }}">Annuler</a></form></section>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NIVOX accompagne les entreprises dans leur communication et leur transformation numérique aux Comores.">
+  <meta name="theme-color" content="#071321">
+  <title>NIVOX — C'est la voix de ton projet</title>
+  <link rel="icon" type="image/png" href="{% static 'images/fiveicon.png' %}">
+  <link rel="preload" as="image" href="{% static 'images/Espace créatif et innovation numérique.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <script src="{% static 'vendor/lucide-1.94.0.umd.js' %}" defer></script>
+  <script src="{% static 'vendor/gsap-3.15.1.min.js' %}" defer></script>
+  <script src="{% static 'vendor/ScrollTrigger-3.15.1.min.js' %}" defer></script>
+  <script src="{% static 'vendor/lenis-1.3.31.min.js' %}" defer></script>
+  <script src="{% static 'js/site.js' %}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  {% with active_nav="accueil" %}{% include "partials/site_header.html" %}{% endwith %}
+
+  <main id="contenu">
+    <section class="hero" id="accueil" aria-labelledby="hero-title">
+      <div class="hero-image" role="img" aria-label="Un espace de travail NIVOX lumineux, ouvert sur les technologies numériques"></div>
+      <div class="hero-shade"></div>
+      <div class="hero-constellation" aria-hidden="true">
+        <svg viewBox="0 0 680 560" preserveAspectRatio="xMidYMid slice">
+          <defs><radialGradient id="constellation-glow"><stop stop-color="#3c9cff" stop-opacity=".42"/><stop offset="1" stop-color="#1769d2" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="400" cy="270" r="250" fill="url(#constellation-glow)"/>
+          <g class="constellation-rings" fill="none" stroke="#64b0ff" stroke-opacity=".32">
+            <ellipse cx="400" cy="270" rx="230" ry="84" transform="rotate(-28 400 270)"/>
+            <ellipse cx="400" cy="270" rx="185" ry="124" transform="rotate(36 400 270)"/>
+            <ellipse cx="400" cy="270" rx="134" ry="204" transform="rotate(-60 400 270)"/>
+          </g>
+          <g class="constellation-lines" stroke="#82c3ff" stroke-opacity=".42">
+            <path d="M260 180 347 112 454 143 527 220 487 323 387 371 292 315 260 180Z"/>
+            <path d="m347 112 40 259m67-228-162 172m235-95-235 95m40-228 140 180"/>
+          </g>
+          <g class="constellation-points" fill="#8ac7ff">
+            <circle cx="260" cy="180" r="4"/><circle cx="347" cy="112" r="5"/><circle cx="454" cy="143" r="4"/><circle cx="527" cy="220" r="5"/><circle cx="487" cy="323" r="4"/><circle cx="387" cy="371" r="5"/><circle cx="292" cy="315" r="4"/>
+          </g>
+        </svg>
+      </div>
+      <div class="hero-index" aria-hidden="true"><span>01</span><span class="hero-index-rule"></span><span>Communication · Création · Numérique</span></div>
+      <div class="container hero-content">
+        <p class="eyebrow" data-reveal="fade"><span class="eyebrow-dot"></span> Agence créative & solutions numériques</p>
+        <h1 id="hero-title" aria-label="C’est la voix de ton projet."><span class="hero-title-line"><span class="hero-title-inner">C’est la voix</span></span><span class="hero-title-line"><span class="hero-title-inner">de ton <em>projet.</em></span></span></h1>
+        <p class="hero-copy">Nous donnons forme à vos idées grâce à la communication, au design et aux technologies numériques.</p>
+        <div class="hero-actions" data-reveal="fade">
+          <a class="button" href="{% url 'pages:services' %}">Découvrir nos services <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+          <a class="button button-ghost" href="#contact">Nous contacter</a>
+        </div>
+        <div class="hero-note"><span class="note-line"></span><span>Vos idées méritent de se faire entendre.</span></div>
+      </div>
+      {% include "partials/hero_showcase.html" %}
+      <a class="scroll-cue" href="{% url 'pages:services' %}" aria-label="Découvrir nos services"><i data-lucide="arrow-down" aria-hidden="true"></i></a>
+    </section>
+
+    <section class="intro section" id="apropos">
+      <div class="container intro-grid">
+        <div class="section-heading">
+          <p class="eyebrow eyebrow-blue" data-reveal="fade">NIVOX SARL <span class="eyebrow-rule"></span></p>
+          <h2 data-reveal="words">Le numérique<br>au service de <em>vos idées.</em></h2>
+        </div>
+        <div class="intro-copy">
+          <p class="lead">Nous accompagnons les entreprises dans leur communication et leur transformation numérique.</p>
+          <p>De la première idée à sa mise en œuvre, nous imaginons des solutions créatives et utiles, adaptées à votre activité et à vos objectifs.</p>
+          <a class="text-link" href="#contact">Faisons connaissance <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+        </div>
+      </div>
+      <div class="container values-grid" aria-label="Nos engagements" data-stagger>
+        <article class="value-card"><span class="value-index">01</span><div class="value-icon" aria-hidden="true"><i data-lucide="lightbulb"></i></div><h3>Innovation</h3><p>Des solutions actuelles, conçues pour vous faire avancer.</p></article>
+        <article class="value-card"><span class="value-index">02</span><div class="value-icon" aria-hidden="true"><i data-lucide="sparkles"></i></div><h3>Créativité</h3><p>Des idées singulières au service de votre identité.</p></article>
+        <article class="value-card"><span class="value-index">03</span><div class="value-icon" aria-hidden="true"><i data-lucide="move-up-right"></i></div><h3>Exigence</h3><p>Un travail soigné, du concept au dernier détail.</p></article>
+        <article class="value-card"><span class="value-index">04</span><div class="value-icon" aria-hidden="true"><i data-lucide="handshake"></i></div><h3>Proximité</h3><p>Une collaboration attentive à vos besoins réels.</p></article>
+      </div>
+    </section>
+
+    <div class="service-ribbon" aria-label="Les domaines d’expertise NIVOX">
+      <div class="service-ribbon-track" aria-hidden="true">
+        {% for copy in "12" %}<span>Développement web & mobile</span><i data-lucide="sparkles"></i><span>Communication numérique</span><i data-lucide="sparkles"></i><span>Design & création</span><i data-lucide="sparkles"></i><span>Conseil & accompagnement</span><i data-lucide="sparkles"></i>{% endfor %}
+      </div>
+    </div>
+
+    <section class="services section" id="services">
+      <div class="container">
+        <div class="section-topline"><div><p class="eyebrow eyebrow-blue" data-reveal="fade">Ce que nous faisons <span class="eyebrow-rule"></span></p><h2 data-reveal="words">Des services pour<br><em>aller plus loin.</em></h2></div><p class="section-aside" data-reveal="fade">Les bonnes idées prennent toute leur force quand stratégie, créativité et technologie avancent ensemble.</p></div>
+        <div class="service-grid" data-service-sequence>
+          {% for service in services %}
+          <article class="service-card" data-service-step="{{ forloop.counter0 }}">
+            <div class="service-card-top"><span class="service-number">{{ service.number }}</span><span class="service-arrow" aria-hidden="true"><i data-lucide="arrow-up-right"></i></span></div>
+            <div class="service-symbol" aria-hidden="true"><i data-lucide="{{ service.icon }}"></i></div>
+            <h3>{{ service.title }}</h3><p>{{ service.description }}</p>
+            <a href="{% url 'pages:services' %}#{{ service.slug }}" class="card-link" aria-label="Découvrir le service {{ service.title }}">En savoir plus <span aria-hidden="true"><i data-lucide="arrow-right"></i></span></a>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="portfolio-section section" id="realisations" aria-labelledby="portfolio-title">
+      <div class="container">
+        <div class="portfolio-heading"><div><p class="eyebrow eyebrow-blue" data-reveal="fade">Des projets, des histoires <span class="eyebrow-rule"></span></p><h2 id="portfolio-title" data-reveal="words">Nos réalisations,<br><em>en mouvement.</em></h2></div><div class="portfolio-heading-aside"><p class="portfolio-intro" data-reveal="fade">Des idées transformées en expériences, outils et identités utiles.</p><a class="text-link" href="{% url 'portfolio:liste' %}">Toutes les réalisations <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div></div>
+        {% if projects %}<div class="homepage-project-grid" data-stagger>{% for project in projects %}<article class="homepage-project-card"><a class="homepage-project-image" href="{% url 'portfolio:detail' project.slug %}"><img src="{{ project.cover.url }}" alt="{{ project.cover_alt }}" loading="lazy"><span><i data-lucide="arrow-up-right" aria-hidden="true"></i></span></a><div class="homepage-project-meta"><span>{{ project.get_category_display }}</span>{% if project.client_name %}<span>{{ project.client_name }}</span>{% endif %}</div><h3><a href="{% url 'portfolio:detail' project.slug %}">{{ project.title }}</a></h3><p>{{ project.excerpt }}</p></article>{% endfor %}</div>
+        {% else %}<div class="homepage-content-empty" data-reveal="fade"><img src="{% static 'images/Ampoule créative au cœur du studio numérique.png' %}" alt="" loading="lazy"><div><span>01 — PROJETS À DÉCOUVRIR</span><p>Nos premières réalisations seront bientôt présentées ici.</p></div><a class="text-link" href="{% url 'pages:accueil' %}#contact">Parlons de votre projet <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>{% endif %}
+      </div>
+    </section>
+
+    <section class="homepage-news section" id="actualites" aria-labelledby="news-title">
+      <div class="container"><div class="portfolio-heading"><div><p class="eyebrow eyebrow-blue" data-reveal="fade">Le journal NIVOX <span class="eyebrow-rule"></span></p><h2 id="news-title" data-reveal="words">Des idées à<br><em>partager.</em></h2></div><div class="portfolio-heading-aside"><p class="portfolio-intro" data-reveal="fade">Actualités, conseils et regards sur les projets numériques.</p><a class="text-link" href="{% url 'actualites:liste' %}">Toutes les actualités <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div></div>
+        {% if articles %}<div class="homepage-news-grid" data-stagger>{% for article in articles %}<article class="homepage-news-card"><a class="homepage-news-image{% if not article.cover %} is-empty{% endif %}" href="{% url 'actualites:detail' article.slug %}">{% if article.cover %}<img src="{{ article.cover.url }}" alt="{{ article.cover_alt }}" loading="lazy">{% else %}<i data-lucide="newspaper" aria-hidden="true"></i>{% endif %}<span><i data-lucide="arrow-up-right" aria-hidden="true"></i></span></a><div class="homepage-news-meta"><span>{{ article.get_category_display }}</span><time datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|date:"d F Y" }}</time></div><h3><a href="{% url 'actualites:detail' article.slug %}">{{ article.title }}</a></h3><p>{{ article.excerpt }}</p></article>{% endfor %}</div>{% else %}<div class="homepage-content-empty" data-reveal="fade"><img src="{% static 'images/Partenariat créatif à l’ère numérique.png' %}" alt="" loading="lazy"><div><span>02 — JOURNAL NIVOX</span><p>Nos premières actualités et ressources sont en préparation.</p></div><a class="text-link" href="{% url 'actualites:liste' %}">Visiter le journal <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>{% endif %}
+      </div>
+    </section>
+
+  </main>
+
+  <section class="contact-section section" id="contact" aria-labelledby="contact-title">
+    <div class="container contact-layout">
+      <div class="contact-intro">
+        <p class="eyebrow eyebrow-blue">Parlons de votre projet <span class="eyebrow-rule"></span></p>
+        <h2 id="contact-title">Une idée en tête ?<br><em>On vous écoute.</em></h2>
+        <p class="contact-lead">Décrivez-nous votre besoin. Nous prendrons le temps de comprendre votre projet et de vous répondre.</p>
+        <div class="contact-promise">
+          <span class="contact-promise-icon"><i data-lucide="messages-square" aria-hidden="true"></i></span>
+          <div><strong>Un premier échange, simplement.</strong><span>Votre demande est étudiée par l’équipe NIVOX.</span></div>
+        </div>
+        <div class="contact-direct-links" aria-label="Coordonnées directes">
+          {% if site_settings.phone_primary %}<a href="tel:{{ site_settings.phone_primary|cut:' '|cut:'-'|cut:'('|cut:')'|cut:'.' }}"><i data-lucide="phone" aria-hidden="true"></i>{{ site_settings.phone_primary }}</a>{% endif %}
+          {% if site_settings.phone_secondary %}<a href="tel:{{ site_settings.phone_secondary|cut:' '|cut:'-'|cut:'('|cut:')'|cut:'.' }}"><i data-lucide="phone" aria-hidden="true"></i>{{ site_settings.phone_secondary }}</a>{% endif %}
+          {% if site_settings.whatsapp_url %}<a href="{{ site_settings.whatsapp_url }}" target="_blank" rel="noopener noreferrer"><i data-lucide="message-circle" aria-hidden="true"></i>Écrire sur WhatsApp</a>{% endif %}
+          {% if site_settings.email_general %}<a href="mailto:{{ site_settings.email_general|urlencode }}"><i data-lucide="mail" aria-hidden="true"></i>{{ site_settings.email_general }}</a>{% endif %}
+          {% if site_settings.email_commercial %}<a href="mailto:{{ site_settings.email_commercial|urlencode }}"><i data-lucide="briefcase-business" aria-hidden="true"></i>{{ site_settings.email_commercial }}</a>{% endif %}
+          {% if site_settings.email_support %}<a href="mailto:{{ site_settings.email_support|urlencode }}"><i data-lucide="life-buoy" aria-hidden="true"></i>{{ site_settings.email_support }}</a>{% endif %}
+        </div>
+      </div>
+
+      <div class="contact-form-panel">
+        {% if messages %}
+          {% for message in messages %}<p class="contact-alert contact-alert--{{ message.tags }}" role="status" aria-live="polite"><i data-lucide="circle-check" aria-hidden="true"></i>{{ message }}</p>{% endfor %}
+        {% endif %}
+        {% if contact_form.non_field_errors %}<div class="contact-alert contact-alert--error" role="alert">{{ contact_form.non_field_errors }}</div>{% endif %}
+        <form class="contact-form" action="{% url 'contacts:envoyer' %}" method="post">
+          {% csrf_token %}
+          <div class="contact-honeypot" aria-hidden="true">{{ contact_form.website }}</div>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="{{ contact_form.name.id_for_label }}">{{ contact_form.name.label }} <span aria-hidden="true">*</span></label>
+              {{ contact_form.name }}
+              {% for error in contact_form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-field">
+              <label for="{{ contact_form.email.id_for_label }}">{{ contact_form.email.label }} <span aria-hidden="true">*</span></label>
+              {{ contact_form.email }}
+              {% for error in contact_form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-field">
+              <label for="{{ contact_form.organization.id_for_label }}">{{ contact_form.organization.label }}</label>
+              {{ contact_form.organization }}
+              {% for error in contact_form.organization.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-field">
+              <label for="{{ contact_form.phone.id_for_label }}">{{ contact_form.phone.label }}</label>
+              {{ contact_form.phone }}
+              {% for error in contact_form.phone.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-field form-field--wide">
+              <label for="{{ contact_form.subject.id_for_label }}">{{ contact_form.subject.label }} <span aria-hidden="true">*</span></label>
+              {{ contact_form.subject }}
+              {% for error in contact_form.subject.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-field form-field--wide">
+              <label for="{{ contact_form.message.id_for_label }}">{{ contact_form.message.label }} <span aria-hidden="true">*</span></label>
+              {{ contact_form.message }}
+              {% for error in contact_form.message.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+          </div>
+          <div class="form-consent">
+            {{ contact_form.privacy_consent }}
+            <label for="{{ contact_form.privacy_consent.id_for_label }}">{{ contact_form.privacy_consent.label }}</label>
+          </div>
+          {% for error in contact_form.privacy_consent.errors %}<p class="field-error consent-error">{{ error }}</p>{% endfor %}
+          <button class="button contact-submit" type="submit">Envoyer ma demande <i data-lucide="arrow-up-right" aria-hidden="true"></i></button>
+          <p class="form-note">Les champs marqués d’un astérisque sont obligatoires.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  {% include "partials/site_footer.html" %}
+</body>
+</html>

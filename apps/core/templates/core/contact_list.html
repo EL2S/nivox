@@ -1,0 +1,20 @@
+{% extends "core/cms_base.html" %}
+{% block title %}Demandes de contact{% endblock %}
+{% block panel_content %}
+<div class="panel-cms-heading"><div><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="inbox" aria-hidden="true"></i> RELATION CLIENT</p><h1>Demandes de contact</h1><p>Retrouvez les messages envoyés depuis le formulaire et suivez leur traitement.</p></div></div>
+<section class="panel-dashboard-stats panel-contact-stats" aria-label="État des demandes">
+  <article class="panel-stat-card"><span class="panel-stat-icon"><i data-lucide="inbox" aria-hidden="true"></i></span><span class="panel-stat-label">Toutes les demandes</span><strong>{{ status_counts.total }}</strong><small>Enregistrées sur le site</small></article>
+  <article class="panel-stat-card panel-stat-card--quiet"><span class="panel-stat-icon"><i data-lucide="mail-open" aria-hidden="true"></i></span><span class="panel-stat-label">Nouvelles</span><strong>{{ status_counts.new }}</strong><small>À prendre en charge</small></article>
+  <article class="panel-stat-card panel-stat-card--quiet"><span class="panel-stat-icon"><i data-lucide="messages-square" aria-hidden="true"></i></span><span class="panel-stat-label">En cours</span><strong>{{ status_counts.in_progress }}</strong><small>Suivi commencé</small></article>
+</section>
+<form class="panel-filter-form" method="get">
+  {{ filters.q }}{{ filters.status }}{{ filters.subject }}
+  <button class="panel-submit" type="submit"><i data-lucide="search" aria-hidden="true"></i> Filtrer</button>
+  {% if request.GET %}<a class="panel-back-link" href="{% url 'core:panel_contacts' %}">Effacer</a>{% endif %}
+</form>
+<div class="panel-cms-table-wrap"><table class="panel-cms-table"><thead><tr><th>Demande</th><th>Sujet</th><th>Reçue le</th><th>Statut</th><th><span class="visually-hidden">Action</span></th></tr></thead><tbody>
+{% for item in messages_list %}<tr><td><strong>{{ item.name }}</strong><small class="panel-user-subline"><a href="mailto:{{ item.email|urlencode }}">{{ item.email }}</a>{% if item.organization %} · {{ item.organization }}{% endif %}<br>{{ item.message|truncatechars:130 }}</small></td><td>{{ item.get_subject_display }}</td><td>{{ item.created_at|date:"d/m/Y à H:i" }}</td><td><span class="panel-cms-status{% if item.status == 'answered' %} is-published{% elif item.status == 'in_progress' %} is-scheduled{% endif %}">{{ item.get_status_display }}</span></td><td class="panel-cms-actions"><a href="{% url 'core:panel_contact_detail' item.pk %}">Ouvrir</a></td></tr>
+{% empty %}<tr><td class="panel-cms-empty" colspan="5"><div class="panel-cms-empty-state"><span class="panel-cms-empty-icon"><i data-lucide="mail-check" aria-hidden="true"></i></span><h2>Aucune demande pour le moment</h2><p>Les formulaires envoyés apparaîtront ici après leur enregistrement.</p></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% if page_obj.has_other_pages %}<nav class="panel-pagination" aria-label="Pages des demandes">{% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&amp;{{ request.GET.urlencode }}">Précédent</a>{% endif %}<span>Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&amp;{{ request.GET.urlencode }}">Suivant</a>{% endif %}</nav>{% endif %}
+{% endblock %}

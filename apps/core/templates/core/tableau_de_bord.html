@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071321">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Panel NIVOX — Tableau de bord</title>
+  <link rel="icon" type="image/png" href="{% static 'images/fiveicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/panel.css' %}">
+  <script src="{% static 'vendor/lucide-1.94.0.umd.js' %}" defer></script><script src="{% static 'js/site.js' %}" defer></script>
+</head>
+<body class="panel-dashboard-page">
+  <header class="panel-topbar">
+    <a class="panel-dashboard-brand" href="{% url 'core:panel_dashboard' %}"><img src="{% static 'images/IMG_6198.PNG' %}" alt="NIVOX" width="250" height="167"><span>ESPACE DE GESTION</span></a>
+    <nav class="panel-cms-nav" aria-label="Gestion du contenu"><a class="is-current" aria-current="page" href="{% url 'core:panel_dashboard' %}"><i data-lucide="layout-dashboard" aria-hidden="true"></i> Tableau de bord</a>{% if can_manage_projects %}<a href="{% url 'portfolio_panel:list' %}"><i data-lucide="layers-3" aria-hidden="true"></i> Réalisations</a>{% endif %}{% if can_manage_articles %}<a href="{% url 'actualites_panel:list' %}"><i data-lucide="newspaper" aria-hidden="true"></i> Actualités</a>{% endif %}{% if can_manage_contacts %}<a href="{% url 'core:panel_contacts' %}"><i data-lucide="inbox" aria-hidden="true"></i> Demandes</a>{% endif %}{% if can_manage_users %}<a href="{% url 'core:panel_users' %}"><i data-lucide="users-round" aria-hidden="true"></i> Utilisateurs</a>{% endif %}{% if can_manage_settings %}<a href="{% url 'core:panel_settings' %}"><i data-lucide="settings-2" aria-hidden="true"></i> Paramètres</a>{% endif %}{% if request.user.is_superuser %}<a href="{% url 'core:panel_activity' %}"><i data-lucide="history" aria-hidden="true"></i> Historique</a>{% endif %}</nav>
+    <div class="panel-user"><span class="panel-user-icon"><i data-lucide="user-round" aria-hidden="true"></i></span><span>{{ display_name }}</span><form method="post" action="{% url 'core:panel_logout' %}">{% csrf_token %}<button type="submit"><i data-lucide="log-out" aria-hidden="true"></i> Déconnexion</button></form></div>
+  </header>
+  <main class="panel-dashboard-main">
+    <div class="panel-dashboard-heading"><div><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="layout-dashboard" aria-hidden="true"></i> VOTRE ESPACE NIVOX</p><h1>Bonjour, <em>{{ display_name }}.</em></h1><p class="panel-dashboard-copy">Voici ce qui se passe sur votre site aujourd’hui.</p></div><time datetime="{{ today|date:'Y-m-d' }}">{{ today|date:"l j F Y"|capfirst }}</time></div>
+    <div class="panel-dashboard-actions">{% if can_add_project %}<a class="panel-submit" href="{% url 'portfolio_panel:create' %}"><i data-lucide="plus" aria-hidden="true"></i> Ajouter une réalisation</a>{% endif %}{% if can_add_article %}<a class="panel-dashboard-secondary" href="{% url 'actualites_panel:create' %}"><i data-lucide="plus" aria-hidden="true"></i> Rédiger une actualité</a>{% endif %}</div>
+    {% if can_manage_content or can_manage_contacts %}<section class="panel-dashboard-stats" aria-label="Résumé des contenus">
+      {% if can_manage_projects %}<a href="{% url 'portfolio_panel:list' %}" class="panel-stat-card"><span class="panel-stat-icon"><i data-lucide="layers-3" aria-hidden="true"></i></span><span class="panel-stat-label">Réalisations publiées</span><strong>{{ project_stats.published }}</strong><small>{{ project_stats.offline }} hors ligne</small></a>
+      <a href="{% url 'portfolio_panel:list' %}" class="panel-stat-card panel-stat-card--quiet"><span class="panel-stat-icon"><i data-lucide="folder-open" aria-hidden="true"></i></span><span class="panel-stat-label">Réalisations hors ligne</span><strong>{{ project_stats.offline }}</strong><small>Brouillons ou programmées</small></a>{% endif %}
+      {% if can_manage_articles %}<a href="{% url 'actualites_panel:list' %}" class="panel-stat-card"><span class="panel-stat-icon"><i data-lucide="newspaper" aria-hidden="true"></i></span><span class="panel-stat-label">Actualités publiées</span><strong>{{ article_stats.published }}</strong><small>{{ article_stats.offline }} hors ligne</small></a>
+      <a href="{% url 'actualites_panel:list' %}" class="panel-stat-card panel-stat-card--quiet"><span class="panel-stat-icon"><i data-lucide="files" aria-hidden="true"></i></span><span class="panel-stat-label">Actualités hors ligne</span><strong>{{ article_stats.offline }}</strong><small>Brouillons ou programmées</small></a>{% endif %}
+      {% if can_manage_contacts %}<a href="{% url 'core:panel_contacts' %}" class="panel-stat-card panel-stat-card--quiet"><span class="panel-stat-icon"><i data-lucide="inbox" aria-hidden="true"></i></span><span class="panel-stat-label">Demandes à traiter</span><strong>{{ contact_stats.new }}</strong><small>{{ contact_stats.total }} au total</small></a>{% endif %}
+    </section>{% endif %}
+    {% if can_manage_content %}<div class="panel-dashboard-lower">
+      <section class="panel-recent-card" aria-labelledby="recent-title"><div class="panel-section-heading"><div><p class="panel-eyebrow panel-eyebrow-blue">DERNIÈRES MODIFICATIONS</p><h2 id="recent-title">Activité récente</h2></div></div>
+        {% if recent_items %}<div class="panel-recent-list">{% for item in recent_items %}<article class="panel-recent-row"><span class="panel-recent-type{% if item.kind == 'Actualité' %} is-news{% endif %}"><i data-lucide="{% if item.kind == 'Actualité' %}newspaper{% else %}layers-3{% endif %}" aria-hidden="true"></i></span><div class="panel-recent-info"><strong>{{ item.title }}</strong><span>{{ item.kind }} · {{ item.updated_at|date:"d/m/Y à H:i" }}</span></div><span class="panel-cms-status{% if item.status == 'Publié' %} is-published{% endif %}{% if item.status == 'Programmé' %} is-scheduled{% endif %}">{{ item.status }}</span><a class="panel-recent-edit" href="{{ item.edit_url }}" aria-label="{% if item.can_edit %}Modifier{% else %}Voir{% endif %} {{ item.title }}"><i data-lucide="arrow-up-right" aria-hidden="true"></i></a></article>{% endfor %}</div>
+        {% else %}<div class="panel-dashboard-empty"><i data-lucide="inbox" aria-hidden="true"></i><strong>Votre espace est prêt.</strong><p>Ajoutez une première réalisation ou actualité pour la voir apparaître ici.</p></div>{% endif %}
+      </section>
+      <aside class="panel-publish-card"><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="send" aria-hidden="true"></i> PUBLICATION</p><h2>Du panel au site.</h2><p>Préparez vos contenus, puis publiez-les quand ils sont prêts.</p><ol><li><span>01</span>Créez un brouillon</li><li><span>02</span>Ajoutez texte et visuel</li><li><span>03</span>Cochez « Publié »</li></ol><a href="{% url 'pages:accueil' %}" target="_blank" rel="noopener noreferrer">Voir le site public <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></aside>
+    </div>{% elif can_manage_contacts %}<section class="panel-settings-welcome"><span class="panel-stat-icon"><i data-lucide="inbox" aria-hidden="true"></i></span><div><h2>Les demandes de contact sont prêtes à être suivies.</h2><p>Ouvrez la boîte de réception pour lire les messages et mettre à jour leur statut.</p></div><a class="panel-submit" href="{% url 'core:panel_contacts' %}">Ouvrir les demandes <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></section>{% else %}<section class="panel-settings-welcome"><span class="panel-stat-icon"><i data-lucide="contact-round" aria-hidden="true"></i></span><div><h2>Vos paramètres sont prêts à être gérés.</h2><p>Mettez à jour les téléphones, WhatsApp et les adresses e-mail affichés sur le site.</p></div><a class="panel-submit" href="{% url 'core:panel_settings' %}">Gérer les coordonnées <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></section>{% endif %}
+  </main>
+</body>
+</html>
