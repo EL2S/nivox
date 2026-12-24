@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#071321">
   <title>NIVOX — C'est la voix de ton projet</title>
   <link rel="icon" type="image/png" href="{% static 'images/fiveicon.png' %}">
-  <link rel="preload" as="image" href="{% static 'images/hero-background.webp' %}">
+  <link rel="preload" as="image" fetchpriority="high" href="{% static 'images/hero-background.webp' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@
 
   <main id="contenu">
     <section class="hero" id="accueil" aria-labelledby="hero-title">
-      <div class="hero-image" role="img" aria-label="Un espace de travail NIVOX lumineux, ouvert sur les technologies numériques"></div>
+      <img class="hero-image" src="{% static 'images/hero-background.webp' %}" alt="Un espace de travail NIVOX lumineux, ouvert sur les technologies numériques" fetchpriority="high" decoding="async">
       <div class="hero-shade"></div>
       <div class="hero-constellation" aria-hidden="true">
         <svg viewBox="0 0 680 560" preserveAspectRatio="xMidYMid slice">

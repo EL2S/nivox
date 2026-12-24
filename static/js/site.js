@@ -193,15 +193,24 @@
 
   const motion = gsap.matchMedia();
   motion.add('(prefers-reduced-motion: no-preference)', () => {
-    const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    intro
-      .from('.hero-image', { scale: 1.2, clipPath: 'inset(0 0 0 22%)', duration: 2.1, ease: 'power2.inOut' }, 0)
-      .from('.hero [data-reveal="fade"]', { y: 32, autoAlpha: 0, duration: 1, stagger: 0.16 }, 0.2)
-      .from('.hero-title-inner', { yPercent: 120, rotation: 2, duration: 1.25, stagger: 0.18, ease: 'power4.out' }, 0.34)
-      .from('.hero-copy', { y: 36, autoAlpha: 0, duration: 0.95 }, 0.82)
-      .from('.hero-note', { y: 20, autoAlpha: 0, duration: 0.8 }, 1.08)
-      .from('.hero-showcase', { x: 36, autoAlpha: 0, duration: 1.1, ease: 'power3.out' }, 0.45)
-      .from('.scroll-cue', { autoAlpha: 0, y: -20, duration: 0.7 }, 1.15);
+    const heroImage = document.querySelector('.hero-image');
+    const heroImageReady = heroImage && typeof heroImage.decode === 'function'
+      ? heroImage.decode().catch(() => undefined)
+      : Promise.resolve();
+
+    // Start the text entrance only once the hero image is decoded and ready
+    // to paint, so the background does not arrive after the title animation.
+    heroImageReady.then(() => {
+      const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      intro
+        .from('.hero-image', { scale: 1.2, clipPath: 'inset(0 0 0 22%)', duration: 2.1, ease: 'power2.inOut' }, 0)
+        .from('.hero [data-reveal="fade"]', { y: 32, autoAlpha: 0, duration: 1, stagger: 0.16 }, 0.2)
+        .from('.hero-title-inner', { yPercent: 120, rotation: 2, duration: 1.25, stagger: 0.18, ease: 'power4.out' }, 0.34)
+        .from('.hero-copy', { y: 36, autoAlpha: 0, duration: 0.95 }, 0.82)
+        .from('.hero-note', { y: 20, autoAlpha: 0, duration: 0.8 }, 1.08)
+        .from('.hero-showcase', { x: 36, autoAlpha: 0, duration: 1.1, ease: 'power3.out' }, 0.45)
+        .from('.scroll-cue', { autoAlpha: 0, y: -20, duration: 0.7 }, 1.15);
+    });
 
     gsap.utils.toArray('[data-reveal="words"]').forEach((heading) => {
       gsap.from(heading, {
