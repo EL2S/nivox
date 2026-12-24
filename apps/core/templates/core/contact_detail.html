@@ -1,7 +1,7 @@
 {% extends "core/cms_base.html" %}
 {% block title %}Demande de {{ contact_message.name }}{% endblock %}
 {% block panel_content %}
-<div class="panel-cms-heading"><div><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="mail" aria-hidden="true"></i> DEMANDE DE CONTACT · {{ contact_message.created_at|date:"d/m/Y à H:i" }}</p><h1>{{ contact_message.name }}</h1><p>{{ contact_message.get_subject_display }}{% if contact_message.organization %} · {{ contact_message.organization }}{% endif %}</p></div><a class="panel-submit" href="mailto:{{ contact_message.email|urlencode }}?subject={{ 'Reponse a votre demande NIVOX'|urlencode }}"><i data-lucide="reply" aria-hidden="true"></i> Répondre par e-mail</a></div>
+<div class="panel-cms-heading"><div><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="mail" aria-hidden="true"></i> DEMANDE DE CONTACT · {{ contact_message.created_at|date:"d/m/Y à H:i" }}</p><h1>{{ contact_message.name }}</h1><p>{{ contact_message.get_subject_display }}{% if contact_message.organization %} · {{ contact_message.organization }}{% endif %}</p></div><a class="panel-submit panel-contact-reply" href="mailto:{{ contact_message.email|urlencode }}?subject={{ 'Reponse a votre demande NIVOX'|urlencode }}" aria-label="Répondre à {{ contact_message.name }} par e-mail" title="Ouvrir votre application e-mail pour répondre"><i data-lucide="reply" aria-hidden="true"></i><span>Répondre par e-mail</span></a></div>
 <div class="panel-contact-detail-layout">
   <article class="panel-contact-message"><h2>Message reçu</h2><p>{{ contact_message.message|linebreaksbr }}</p></article>
   <aside class="panel-contact-sidebar">
