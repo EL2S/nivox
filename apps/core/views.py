@@ -239,6 +239,36 @@ def panel_user_toggle(request, pk):
 
 
 @panel_access_required
+def panel_user_delete(request, pk):
+    if not request.user.is_superuser:
+        return HttpResponseForbidden("Réservé au Super Administrateur.")
+    User = get_user_model()
+    target = User.objects.filter(pk=pk, is_staff=True).first()
+    if target is None:
+        messages.error(request, "Ce compte est introuvable.")
+        return redirect("core:panel_users")
+    if target.pk == request.user.pk:
+        messages.error(request, "Vous ne pouvez pas supprimer votre propre compte.")
+        return redirect("core:panel_users")
+    if request.method == "POST":
+        try:
+            protect_last_superuser(request.user, target, False)
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return redirect("core:panel_users")
+        username = target.username
+        record_activity(request, "user.deleted", f"Compte supprimé : {username}", target)
+        target.delete()
+        messages.success(request, f"Le compte {username} a été supprimé.")
+        return redirect("core:panel_users")
+    return render(request, "core/confirm_delete.html", {
+        "page_title": "Supprimer un compte", "object_label": target.get_full_name() or target.username,
+        "object_detail": target.username, "list_url": reverse("core:panel_users"),
+        "active_content": "users",
+    })
+
+
+@panel_access_required
 def panel_settings(request):
     if not (request.user.is_superuser or request.user.has_perm("core.manage_site_settings")):
         return HttpResponseForbidden("Vous n’avez pas l’autorisation de modifier les coordonnées.")

@@ -169,3 +169,23 @@ def panel_contact_detail(request, pk):
         "active_content": "contacts",
         "can_manage_contacts": True,
     })
+
+
+@panel_contacts_access_required
+def panel_contact_delete(request, pk):
+    if not _can_manage_contacts(request.user):
+        return HttpResponseForbidden("Vous n’avez pas l’autorisation de supprimer les demandes de contact.")
+    contact_message = ContactMessage.objects.filter(pk=pk).first()
+    if contact_message is None:
+        messages.error(request, "Cette demande est introuvable.")
+        return redirect("core:panel_contacts")
+    if request.method == "POST":
+        record_activity(request, "contact.deleted", f"Demande de contact supprimée : {contact_message.name} (#{contact_message.pk})", contact_message)
+        contact_message.delete()
+        messages.success(request, "La demande de contact a été supprimée.")
+        return redirect("core:panel_contacts")
+    return render(request, "core/confirm_delete.html", {
+        "page_title": "Supprimer une demande", "object_label": contact_message.name,
+        "object_detail": contact_message.email, "list_url": reverse("core:panel_contacts"),
+        "active_content": "contacts",
+    })

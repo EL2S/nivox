@@ -1,0 +1,10 @@
+{% extends "core/cms_base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block panel_content %}
+<section class="panel-delete-card">
+  <p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="triangle-alert" aria-hidden="true"></i> Confirmation</p>
+  <h1>{{ page_title }}</h1>
+  <p>Confirmer la suppression de <strong>« {{ object_label }} »</strong>{% if object_detail %} ({{ object_detail }}){% endif %} ? Cette action est définitive.</p>
+  <form method="post">{% csrf_token %}<button class="panel-delete-button" type="submit"><i data-lucide="trash-2" aria-hidden="true"></i> Supprimer définitivement</button><a class="panel-back-link" href="{{ list_url }}">Annuler</a></form>
+</section>
+{% endblock %}
