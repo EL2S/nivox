@@ -87,6 +87,18 @@ class NewsletterPublicFlowTests(TestCase):
         self.assertIsNotNone(subscriber.date_unsubscribed)
         self.assertNotEqual(url.rstrip("/").rsplit("/", 1)[-1], str(subscriber.pk))
 
+    def test_one_click_unsubscribe_post_does_not_require_browser_csrf_token(self):
+        from django.test import Client
+
+        subscriber = NewsletterSubscriber.objects.create(email="one-click@example.com")
+        client = Client(enforce_csrf_checks=True)
+        response = client.post(reverse("newsletter:unsubscribe", kwargs={"token": subscriber.token}), {
+            "List-Unsubscribe": "One-Click",
+        })
+        subscriber.refresh_from_db()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(subscriber.status, NewsletterSubscriber.Status.UNSUBSCRIBED)
+
     def test_unsubscribed_address_can_subscribe_again(self):
         subscriber = NewsletterSubscriber.objects.create(
             email="again@example.com", status=NewsletterSubscriber.Status.UNSUBSCRIBED

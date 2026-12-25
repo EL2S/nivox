@@ -27,11 +27,14 @@ def send_subscription_confirmation(request, subscriber):
     )
     try:
         context = {"confirmation_url": url}
+        sender = settings.NEWSLETTER_FROM_EMAIL or settings.DEFAULT_FROM_EMAIL
+        reply_to = settings.NEWSLETTER_REPLY_TO or settings.EMAIL_HOST_USER or sender
         message = EmailMultiAlternatives(
             subject="Confirmez votre inscription à la newsletter NIVOX",
             body=render_to_string("newsletter/emails/confirmation.txt", context),
-            from_email=settings.DEFAULT_FROM_EMAIL,
+            from_email=sender,
             to=[subscriber.email],
+            reply_to=[reply_to] if reply_to else None,
         )
         message.attach_alternative(
             render_to_string("newsletter/emails/confirmation.html", context),

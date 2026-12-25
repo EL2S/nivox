@@ -19,6 +19,8 @@ from .models import EditorialCampaign, NewsletterDelivery, NewsletterSubscriber
     EMAIL_HOST_USER="sender@example.com",
     EMAIL_HOST_PASSWORD="not-a-real-password",
     DEFAULT_FROM_EMAIL="NIVOX <sender@example.com>",
+    NEWSLETTER_FROM_EMAIL="NIVOX <sender@example.com>",
+    NEWSLETTER_REPLY_TO="replies@example.com",
     PUBLIC_SITE_URL="https://nivoxsarl.pythonanywhere.com",
 )
 class EditorialNotificationTests(TestCase):
@@ -89,6 +91,10 @@ class EditorialNotificationTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         message = mail.outbox[0]
         self.assertEqual(message.to, ["active@example.com"])
+        self.assertEqual(message.from_email, "NIVOX <sender@example.com>")
+        self.assertEqual(message.reply_to, ["replies@example.com"])
+        self.assertIn("/newsletter/desabonnement/", message.extra_headers["List-Unsubscribe"])
+        self.assertEqual(message.extra_headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click")
         self.assertIn(campaign.public_url, message.body)
         self.assertEqual(message.alternatives[0][1], "text/html")
         self.assertIn("Découvrir sur NIVOX", message.alternatives[0][0])

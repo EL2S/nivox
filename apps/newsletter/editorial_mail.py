@@ -30,11 +30,18 @@ def send_editorial_delivery(delivery):
     }
     title = " ".join(campaign.content_title.split())[:180]
     subject = f"NIVOX — {campaign.content_kind} : {title}"
+    sender = settings.NEWSLETTER_FROM_EMAIL or settings.DEFAULT_FROM_EMAIL
+    reply_to = settings.NEWSLETTER_REPLY_TO or settings.EMAIL_HOST_USER or sender
     message = EmailMultiAlternatives(
         subject=subject,
         body=render_to_string("newsletter/emails/editorial_notification.txt", context),
-        from_email=settings.DEFAULT_FROM_EMAIL,
+        from_email=sender,
         to=[delivery.recipient_email],
+        reply_to=[reply_to] if reply_to else None,
+        headers={
+            "List-Unsubscribe": f"<{unsubscribe_url}>",
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
     )
     message.attach_alternative(
         render_to_string("newsletter/emails/editorial_notification.html", context),

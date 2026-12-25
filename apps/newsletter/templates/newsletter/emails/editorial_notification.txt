@@ -10,4 +10,3 @@ Vous recevez ce message car vous avez confirmé votre inscription à la newslett
 Se désabonner : {{ unsubscribe_url }}
 
 L’équipe NIVOX
-{{ site_url }}
