@@ -1,7 +1,9 @@
 from unittest.mock import patch
 
+from django.contrib.contenttypes.models import ContentType
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.actualites.models import Article
 from apps.network.models import Company, Sector
@@ -92,6 +94,21 @@ class EditorialNotificationTests(TestCase):
         self.assertIn("Découvrir sur NIVOX", message.alternatives[0][0])
         self.assertIn("Se désabonner", message.alternatives[0][0])
 
+    def test_publication_commit_triggers_immediate_delivery_once(self):
+        NewsletterSubscriber.objects.bulk_create([
+            NewsletterSubscriber(email=f"immediate-{index}@example.com") for index in range(51)
+        ])
+        with patch("apps.newsletter.editorial_mail.send_editorial_delivery", return_value=True) as send:
+            with self.captureOnCommitCallbacks(execute=True):
+                Article.objects.create(title="Immédiate", excerpt="Résumé", body="Texte", is_published=True)
+        campaign = EditorialCampaign.objects.get()
+        self.assertEqual(campaign.status, EditorialCampaign.Status.SENT)
+        self.assertEqual(send.call_count, 51)
+        article = Article.objects.get(pk=campaign.object_id)
+        article.excerpt = "Un simple changement"
+        article.save()
+        self.assertEqual(send.call_count, 51)
+
     def test_unsubscribe_before_delivery_is_skipped(self):
         subscriber = NewsletterSubscriber.objects.create(email="leave@example.com")
         article = Article.objects.create(title="Publication", excerpt="Résumé", body="Texte", is_published=True)
@@ -109,7 +126,7 @@ class EditorialNotificationTests(TestCase):
         self.assertEqual(result["skipped"], 1)
         self.assertEqual(campaign.deliveries.count(), 1)
 
-    def test_smtp_failure_is_recorded_and_retried_without_losing_campaign(self):
+    def test_smtp_failure_is_recorded_for_manual_retry(self):
         NewsletterSubscriber.objects.create(email="retry@example.com")
         Article.objects.create(title="Réessai", excerpt="Résumé", body="Texte", is_published=True)
 
@@ -117,15 +134,8 @@ class EditorialNotificationTests(TestCase):
             first = process_editorial_notifications()
         delivery = NewsletterDelivery.objects.get()
         self.assertEqual(first["failed"], 1)
-        self.assertEqual(delivery.status, NewsletterDelivery.Status.PENDING)
+        self.assertEqual(delivery.status, NewsletterDelivery.Status.FAILED)
         self.assertIn("SMTP indisponible", delivery.last_error)
-
-        with patch("apps.newsletter.editorial_mail.send_editorial_delivery", return_value=True):
-            second = process_editorial_notifications()
-        delivery.refresh_from_db()
-        self.assertEqual(second["sent"], 1)
-        self.assertEqual(delivery.status, NewsletterDelivery.Status.SENT)
-        self.assertEqual(delivery.attempts, 2)
 
     def test_history_panel_shows_campaign_without_exposing_delivery_addresses(self):
         NewsletterSubscriber.objects.create(email="private@example.com")
@@ -144,3 +154,41 @@ class EditorialNotificationTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Historique")
         self.assertNotContains(response, "private@example.com")
+
+    def test_failed_campaign_can_be_retried_from_newsletter_panel(self):
+        from django.contrib.auth import get_user_model
+        from django.contrib.auth.models import Permission
+
+        campaign = EditorialCampaign.objects.create(
+            content_type=ContentType.objects.get_for_model(NewsletterSubscriber),
+            object_id=9001,
+            content_kind="Actualité",
+            content_title="À renvoyer",
+            public_url="https://nivoxsarl.pythonanywhere.com/actualites/a-renvoyer/",
+            available_at=timezone.now(),
+            status=EditorialCampaign.Status.FAILED,
+            audience_ready=True,
+            failed_count=1,
+        )
+        delivery = NewsletterDelivery.objects.create(
+            campaign=campaign,
+            recipient_email="retry@example.com",
+            status=NewsletterDelivery.Status.FAILED,
+            last_error="SMTP indisponible",
+        )
+        user = get_user_model().objects.create_user(username="retry-editor", password="safe-test-password", is_staff=True)
+        user.user_permissions.add(
+            Permission.objects.get(codename="view_panel_dashboard"),
+            Permission.objects.get(codename="manage_newsletter"),
+        )
+        self.client.force_login(user)
+
+        with patch("apps.newsletter.editorial_delivery.dispatch_editorial_campaign") as dispatch:
+            response = self.client.post(reverse("newsletter_panel:campaign_retry", args=[campaign.pk]))
+
+        self.assertRedirects(response, reverse("newsletter_panel:campaigns"))
+        delivery.refresh_from_db()
+        campaign.refresh_from_db()
+        self.assertEqual(delivery.status, NewsletterDelivery.Status.PENDING)
+        self.assertEqual(campaign.status, EditorialCampaign.Status.SENDING)
+        dispatch.assert_called_once_with(campaign.pk, using="default")

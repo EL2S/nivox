@@ -1,4 +1,4 @@
-"""Queue public-content newsletter notifications without sending from web requests."""
+"""Queue first-publication newsletter campaigns and dispatch after commit."""
 
 import logging
 from urllib.parse import urljoin, urlsplit
@@ -6,6 +6,7 @@ from urllib.parse import urljoin, urlsplit
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 from django.contrib.staticfiles.storage import staticfiles_storage
+from django.db import transaction
 from django.db.models.signals import post_delete, post_save, pre_save
 from django.urls import reverse
 from django.utils import timezone
@@ -14,6 +15,20 @@ from .models import EditorialCampaign
 
 
 logger = logging.getLogger(__name__)
+
+
+def _dispatch_campaign_after_commit(campaign_id, using):
+    from .editorial_delivery import dispatch_editorial_campaign
+
+    try:
+        dispatch_editorial_campaign(campaign_id, using=using)
+    except Exception:
+        logger.exception("Échec du traitement immédiat de la campagne newsletter #%s", campaign_id)
+        EditorialCampaign.objects.using(using).filter(pk=campaign_id).update(
+            status=EditorialCampaign.Status.FAILED,
+            finished_at=timezone.now(),
+            last_error="Erreur inattendue pendant le traitement immédiat. Consultez les journaux Django.",
+        )
 
 
 def _site_url(path):
@@ -132,11 +147,16 @@ def queue_publication_notification(sender, instance, using, created, **kwargs):
     if not _is_public(instance, using):
         return
     snapshot = _campaign_snapshot(instance, using)
-    EditorialCampaign.objects.using(using).get_or_create(
+    campaign, created_campaign = EditorialCampaign.objects.using(using).get_or_create(
         content_type=content_type,
         object_id=instance.pk,
         defaults=snapshot,
     )
+    if created_campaign and campaign.available_at <= timezone.now():
+        transaction.on_commit(
+            lambda campaign_id=campaign.pk, database=using: _dispatch_campaign_after_commit(campaign_id, database),
+            using=using,
+        )
 
 
 def cancel_queued_campaign_on_delete(sender, instance, using, **kwargs):
@@ -178,11 +198,16 @@ def queue_companies_after_sector_change(sender, instance, using, **kwargs):
         return
     for company in companies.iterator(chunk_size=200):
         content_type = ContentType.objects.db_manager(using).get_for_model(company, for_concrete_model=False)
-        EditorialCampaign.objects.using(using).get_or_create(
+        campaign, created_campaign = EditorialCampaign.objects.using(using).get_or_create(
             content_type=content_type,
             object_id=company.pk,
             defaults=_campaign_snapshot(company, using),
         )
+        if created_campaign and campaign.available_at <= timezone.now():
+            transaction.on_commit(
+                lambda campaign_id=campaign.pk, database=using: _dispatch_campaign_after_commit(campaign_id, database),
+                using=using,
+            )
 
 
 def connect_editorial_publication_signals():

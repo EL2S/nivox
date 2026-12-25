@@ -1,4 +1,4 @@
-"""Database-backed, retry-safe newsletter campaign processing."""
+"""Database-backed newsletter campaign processing and immediate dispatch."""
 
 import logging
 from datetime import timedelta
@@ -14,7 +14,6 @@ from .models import EditorialCampaign, NewsletterDelivery, NewsletterSubscriber
 
 logger = logging.getLogger(__name__)
 STALE_DELIVERY_AFTER = timedelta(hours=1)
-MAX_DELIVERY_ATTEMPTS = 3
 
 
 def _finish_campaign(campaign):
@@ -49,19 +48,28 @@ def _finish_campaign(campaign):
     campaign.save(update_fields=("status", "finished_at", "recipient_count", "sent_count", "failed_count", "skipped_count", "last_error"))
 
 
-def process_editorial_notifications(batch_size=50, max_campaigns=20, using="default"):
+def process_editorial_notifications(batch_size=50, max_campaigns=20, using="default", campaign_id=None):
     """Send up to batch_size messages per due campaign; safe to invoke periodically."""
     if not email_delivery_configured():
         logger.warning("Notifications éditoriales en attente : le serveur SMTP NIVOX n’est pas configuré.")
+        campaigns = EditorialCampaign.objects.using(using).filter(
+            status__in=(EditorialCampaign.Status.QUEUED, EditorialCampaign.Status.SENDING),
+            available_at__lte=timezone.now(),
+        )
+        if campaign_id is not None:
+            campaigns = campaigns.filter(pk=campaign_id)
+        campaigns.update(last_error="Configuration SMTP indisponible dans ce processus Django.")
         return {"campaigns": 0, "sent": 0, "failed": 0, "skipped": 0, "deferred": True}
 
     now = timezone.now()
     totals = {"campaigns": 0, "sent": 0, "failed": 0, "skipped": 0, "deferred": False}
-    campaign_ids = list(
-        EditorialCampaign.objects.using(using)
-        .filter(available_at__lte=now, status__in=(EditorialCampaign.Status.QUEUED, EditorialCampaign.Status.SENDING))
-        .order_by("available_at", "pk").values_list("pk", flat=True)[:max_campaigns]
+    due_campaigns = EditorialCampaign.objects.using(using).filter(
+        available_at__lte=now,
+        status__in=(EditorialCampaign.Status.QUEUED, EditorialCampaign.Status.SENDING),
     )
+    if campaign_id is not None:
+        due_campaigns = due_campaigns.filter(pk=campaign_id)
+    campaign_ids = list(due_campaigns.order_by("available_at", "pk").values_list("pk", flat=True)[:max_campaigns])
     from .editorial_mail import send_editorial_delivery
 
     for campaign_id in campaign_ids:
@@ -131,11 +139,7 @@ def process_editorial_notifications(batch_size=50, max_campaigns=20, using="defa
                 error = f"{exc.__class__.__name__}: {str(exc)[:500]}"
             with transaction.atomic(using=using):
                 locked = NewsletterDelivery.objects.using(using).select_for_update().get(pk=delivery_id)
-                locked.status = (
-                    NewsletterDelivery.Status.SENT if success
-                    else NewsletterDelivery.Status.PENDING if locked.attempts < MAX_DELIVERY_ATTEMPTS
-                    else NewsletterDelivery.Status.FAILED
-                )
+                locked.status = NewsletterDelivery.Status.SENT if success else NewsletterDelivery.Status.FAILED
                 locked.sent_at = timezone.now() if success else None
                 locked.last_error = error
                 locked.save(update_fields=("status", "sent_at", "last_error"))
@@ -146,3 +150,20 @@ def process_editorial_notifications(batch_size=50, max_campaigns=20, using="defa
             _finish_campaign(campaign)
         totals["campaigns"] += 1
     return totals
+
+
+def dispatch_editorial_campaign(campaign_id, using="default", batch_size=50):
+    """Drain one campaign synchronously after the publication transaction commits."""
+    for _ in range(10000):
+        campaign = EditorialCampaign.objects.using(using).filter(pk=campaign_id).first()
+        if not campaign or campaign.status not in (EditorialCampaign.Status.QUEUED, EditorialCampaign.Status.SENDING):
+            return
+        result = process_editorial_notifications(
+            batch_size=batch_size,
+            max_campaigns=1,
+            using=using,
+            campaign_id=campaign_id,
+        )
+        if result["deferred"] or not (result["sent"] or result["failed"] or result["skipped"]):
+            return
+    logger.error("Campagne newsletter #%s arrêtée après le nombre maximal de lots.", campaign_id)

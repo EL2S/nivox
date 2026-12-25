@@ -17,7 +17,7 @@ from apps.core.views import panel_access_required
 
 from .forms import NewsletterSubscriptionForm
 from .mail import email_delivery_configured, send_subscription_confirmation
-from .models import EditorialCampaign, NewsletterSubscriber
+from .models import EditorialCampaign, NewsletterDelivery, NewsletterSubscriber
 
 
 def _rate_limit_key(request):
@@ -220,6 +220,40 @@ def panel_campaign_list(request):
         "active_content": "newsletter",
         "can_manage_newsletter": True,
     })
+
+
+@require_POST
+@panel_access_required
+def panel_campaign_retry(request, pk):
+    if not (request.user.is_superuser or request.user.has_perm("newsletter.manage_newsletter")):
+        return HttpResponseForbidden("Vous n’avez pas l’autorisation de gérer la newsletter.")
+    campaign = get_object_or_404(EditorialCampaign, pk=pk)
+    if campaign.status not in (
+        EditorialCampaign.Status.QUEUED,
+        EditorialCampaign.Status.SENDING,
+        EditorialCampaign.Status.PARTIAL,
+        EditorialCampaign.Status.FAILED,
+    ):
+        messages.info(request, "Cette campagne ne nécessite pas de nouvelle tentative.")
+        return redirect("newsletter_panel:campaigns")
+    campaign.deliveries.filter(status=NewsletterDelivery.Status.FAILED).update(
+        status=NewsletterDelivery.Status.PENDING,
+        last_error="",
+    )
+    campaign.status = EditorialCampaign.Status.SENDING if campaign.audience_ready else EditorialCampaign.Status.QUEUED
+    campaign.finished_at = None
+    campaign.last_error = ""
+    campaign.save(update_fields=("status", "finished_at", "last_error"))
+    from .editorial_delivery import dispatch_editorial_campaign
+    dispatch_editorial_campaign(campaign.pk, using=campaign._state.db or "default")
+    campaign.refresh_from_db()
+    if campaign.failed_count:
+        messages.warning(request, f"Nouvelle tentative terminée : {campaign.failed_count} e-mail(s) en échec.")
+    elif campaign.status == EditorialCampaign.Status.QUEUED:
+        messages.error(request, "Le SMTP est indisponible dans le processus Django. Vérifiez le WSGI puis réessayez.")
+    else:
+        messages.success(request, "La nouvelle tentative de la campagne est terminée.")
+    return redirect("newsletter_panel:campaigns")
 
 
 @require_POST
