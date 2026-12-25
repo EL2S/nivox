@@ -12,7 +12,7 @@
       {% if hero_projects %}
         <div class="showcase-gallery" data-project-gallery aria-label="Présentation automatique des réalisations">
           {% for project in hero_projects %}
-            <article class="showcase-slide{% if forloop.first %} is-active{% endif %}" data-showcase-slide data-project-type="{{ project.media_type }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+            <article class="showcase-slide{% if forloop.first %} is-active{% endif %}" data-showcase-slide data-project-type="{{ project.media_type }}" style="--showcase-bg: url('{{ project.cover.url }}')" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
               {% if project.media_type == "video" and project.video_file %}
                 <video class="showcase-media" data-showcase-video data-poster="{{ project.cover.url }}" preload="none" muted playsinline controls>
                   <source src="{{ project.video_file.url }}">
