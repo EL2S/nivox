@@ -77,3 +77,26 @@ class ActivityLog(models.Model):
 
     def __str__(self):
         return f"{self.description} — {self.created_at:%Y-%m-%d %H:%M}"
+
+
+class MediaDeletionRetry(models.Model):
+    """Durable retry record for a file that storage could not delete after commit."""
+
+    storage_key = models.CharField(max_length=64)
+    storage_alias = models.CharField(max_length=100)
+    file_name = models.CharField(max_length=512)
+    attempts = models.PositiveIntegerField(default=1)
+    last_error = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("storage_key", "file_name"), name="uniq_media_cleanup_target"),
+        ]
+        ordering = ["created_at", "pk"]
+        verbose_name = "suppression de média à reprendre"
+        verbose_name_plural = "suppressions de médias à reprendre"
+
+    def __str__(self):
+        return f"Média à supprimer : {self.file_name}"

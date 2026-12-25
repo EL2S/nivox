@@ -364,10 +364,6 @@ def panel_media_delete(request, company_pk, pk):
         return denied
     company = get_object_or_404(Company, pk=company_pk)
     media = get_object_or_404(company.media, pk=pk)
-    for field_name in ("image", "video_file"):
-        field = getattr(media, field_name)
-        if field:
-            field.delete(save=False)
     media.delete()
     record_activity(request, "network.media_deleted", f"Média supprimé de l’entreprise #{company.pk}", company)
     messages.success(request, "Le média a été supprimé.")
