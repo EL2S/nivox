@@ -13,6 +13,73 @@ from PIL import Image
 from .models import Project, ProjectLike
 
 
+class ProjectSlugAndOrderTests(TestCase):
+    def make_project(self, title, **extra):
+        return Project.objects.create(
+            title=title,
+            excerpt="Résumé de projet.",
+            description="Présentation du projet.",
+            cover="cover.png",
+            cover_alt="Visuel de couverture",
+            **extra,
+        )
+
+    def test_new_projects_get_unique_title_slugs_and_append_order(self):
+        first = self.make_project("TPM — Carrelage moderne", display_order=42)
+        second = self.make_project("TPM — Carrelage moderne", display_order=1)
+
+        self.assertEqual(first.slug, "tpm-carrelage-moderne")
+        self.assertEqual(second.slug, "tpm-carrelage-moderne-2")
+        second.excerpt = "Résumé modifié"
+        second.save()
+        second.refresh_from_db()
+        self.assertEqual(second.slug, "tpm-carrelage-moderne-2")
+        self.assertEqual(first.display_order, 1)
+        self.assertEqual(second.display_order, 2)
+
+    def test_automatic_slug_changes_with_title_but_custom_slug_is_preserved(self):
+        automatic = self.make_project("Premier titre")
+        automatic.title = "Nouveau titre"
+        automatic.save()
+        automatic.refresh_from_db()
+        self.assertEqual(automatic.slug, "nouveau-titre")
+
+        custom = self.make_project("Titre initial")
+        custom.slug = "adresse-choisie"
+        custom.save()
+        custom.title = "Titre modifié"
+        custom.save()
+        custom.refresh_from_db()
+        self.assertEqual(custom.slug, "adresse-choisie")
+        self.assertTrue(custom.slug_customized)
+
+    def test_manual_duplicate_slug_is_resolved_without_integrity_error(self):
+        first = self.make_project("Premier projet")
+        second = self.make_project("Deuxième projet")
+        second.slug = first.slug
+        second.save()
+        second.refresh_from_db()
+        self.assertEqual(second.slug, "premier-projet-2")
+
+    def test_moving_a_project_reorders_every_other_project_contiguously(self):
+        first = self.make_project("Projet A")
+        second = self.make_project("Projet B")
+        third = self.make_project("Projet C")
+        third.display_order = 1
+        third.save()
+
+        self.assertEqual(list(Project.objects.order_by("display_order").values_list("title", "display_order")), [
+            ("Projet C", 1), ("Projet A", 2), ("Projet B", 3),
+        ])
+
+    def test_single_and_queryset_deletion_compact_remaining_positions(self):
+        projects = [self.make_project(f"Projet {index}") for index in range(5)]
+        projects[1].delete()
+        Project.objects.filter(pk=projects[3].pk).delete()
+
+        self.assertEqual(list(Project.objects.order_by("display_order").values_list("display_order", flat=True)), [1, 2, 3])
+
+
 class ProjectMediaValidationTests(SimpleTestCase):
     def test_video_requires_exactly_one_media_source(self):
         project = Project(media_type=Project.MediaType.VIDEO)

@@ -1,16 +1,24 @@
+from django import forms
 from django.contrib import admin
 from django.db.models import Count
 
+from .forms import ProjectForm
 from .models import Project, ProjectLike
 
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
+    form = ProjectForm
     list_display = ("title", "media_type", "category", "display_order", "like_count", "is_published", "published_at")
     list_filter = ("media_type", "category", "is_published")
     search_fields = ("title", "client_name", "excerpt")
     ordering = ("display_order", "-published_at", "-pk")
-    prepopulated_fields = {"slug": ("title",)}
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        if obj is None:
+            form.base_fields["display_order"].widget = forms.HiddenInput()
+        return form
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(_like_count=Count("likes", distinct=True))

@@ -4,9 +4,23 @@ from urllib.parse import parse_qs, urlsplit
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.db import transaction
+from django.db.models import Max
+from django.db.models import QuerySet
+from django.utils.text import slugify
 from django.utils import timezone
 
-from apps.core.models import unique_slug
+
+class ProjectQuerySet(QuerySet):
+    def delete(self):
+        using = self.db
+        with transaction.atomic(using=using):
+            manager = self.model._base_manager.using(using)
+            list(manager.select_for_update().values_list("pk", flat=True))
+            remaining = list(manager.exclude(pk__in=self.values("pk")).order_by("display_order", "pk").values_list("pk", flat=True))
+            result = super().delete()
+            Project._normalize_order(manager, remaining)
+            return result
 
 
 class Project(models.Model):
@@ -24,6 +38,7 @@ class Project(models.Model):
 
     title = models.CharField("titre du projet", max_length=180)
     slug = models.SlugField("adresse de la page", max_length=240, unique=True, blank=True)
+    slug_customized = models.BooleanField(default=False, editable=False)
     client_name = models.CharField("client ou organisation", max_length=160, blank=True)
     category = models.CharField("catégorie", max_length=24, choices=Category.choices, default=Category.OTHER)
     expertise = models.CharField("expertises (séparées par des virgules)", max_length=240, blank=True)
@@ -41,6 +56,7 @@ class Project(models.Model):
     created_at = models.DateTimeField("créé le", auto_now_add=True)
     published_at = models.DateTimeField("publié le", null=True, blank=True)
     updated_at = models.DateTimeField("modifié le", auto_now=True)
+    objects = ProjectQuerySet.as_manager()
 
     class Meta:
         ordering = ["-is_featured", "-published_at", "-created_at"]
@@ -49,11 +65,92 @@ class Project(models.Model):
         verbose_name_plural = "réalisations"
 
     def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = unique_slug(self, self.title)
-        if self.is_published and self.published_at is None:
-            self.published_at = timezone.now()
-        super().save(*args, **kwargs)
+        using = kwargs.get("using") or self._state.db or "default"
+        requested_order = self.display_order
+        update_fields = kwargs.get("update_fields")
+        order_requested = update_fields is None or "display_order" in update_fields
+        with transaction.atomic(using=using):
+            manager = type(self)._base_manager.using(using)
+            # Lock the current sequence before reading the next position. This keeps
+            # concurrent portfolio writes from choosing the same order on MySQL.
+            list(manager.select_for_update().values_list("pk", flat=True))
+            existing = manager.select_for_update().filter(pk=self.pk).first() if self.pk else None
+            if existing:
+                title_changed = existing.title != self.title and (update_fields is None or "title" in update_fields)
+                slug_changed = existing.slug != self.slug
+                form_choice = getattr(self, "_slug_customized_by_form", None)
+                if form_choice is not None:
+                    self.slug_customized = form_choice
+                elif slug_changed and not title_changed:
+                    self.slug_customized = True
+                elif title_changed and not existing.slug_customized:
+                    self.slug_customized = False
+                else:
+                    self.slug_customized = existing.slug_customized
+            else:
+                form_choice = getattr(self, "_slug_customized_by_form", None)
+                self.slug_customized = bool(self.slug) if form_choice is None else form_choice
+
+            if existing and not title_changed and not slug_changed:
+                slug_source = self.slug
+            else:
+                slug_source = self.slug if self.slug_customized and self.slug else self.title
+            self.slug = self._make_unique_slug(slug_source, using)
+            if self.is_published and self.published_at is None:
+                self.published_at = timezone.now()
+
+            if update_fields is not None:
+                update_fields = set(update_fields)
+                update_fields.update(("slug", "slug_customized"))
+                if self.published_at and "is_published" in update_fields:
+                    update_fields.add("published_at")
+                kwargs["update_fields"] = update_fields
+
+            if existing is None:
+                current_max = manager.aggregate(value=Max("display_order"))["value"] or 0
+                self.display_order = current_max + 1
+                if update_fields is not None:
+                    update_fields.add("display_order")
+                super().save(*args, **kwargs)
+                self._normalize_order(manager, [*manager.exclude(pk=self.pk).order_by("display_order", "pk").values_list("pk", flat=True), self.pk])
+                return
+
+            super().save(*args, **kwargs)
+            if order_requested and requested_order != existing.display_order:
+                ordered_ids = list(manager.exclude(pk=self.pk).order_by("display_order", "pk").values_list("pk", flat=True))
+                position = max(1, min(int(requested_order or 1), len(ordered_ids) + 1))
+                ordered_ids.insert(position - 1, self.pk)
+                self._normalize_order(manager, ordered_ids)
+            else:
+                self.display_order = existing.display_order
+
+    @staticmethod
+    def _normalize_order(manager, ordered_ids):
+        for position, project_id in enumerate(ordered_ids, start=1):
+            manager.filter(pk=project_id).update(display_order=position)
+
+    def _make_unique_slug(self, source, using):
+        base = slugify(source)[:220] or "realisation"
+        manager = type(self)._base_manager.using(using)
+        suffix = 1
+        while True:
+            tail = "" if suffix == 1 else f"-{suffix}"
+            candidate = f"{base[:240 - len(tail)]}{tail}"
+            matches = manager.filter(slug=candidate)
+            if self.pk:
+                matches = matches.exclude(pk=self.pk)
+            if not matches.exists():
+                return candidate
+            suffix += 1
+
+    def delete(self, *args, **kwargs):
+        using = kwargs.get("using") or self._state.db or "default"
+        with transaction.atomic(using=using):
+            manager = type(self)._base_manager.using(using)
+            rows = list(manager.select_for_update().exclude(pk=self.pk).order_by("display_order", "pk").values_list("pk", flat=True))
+            result = super().delete(*args, **kwargs)
+            self._normalize_order(manager, rows)
+            return result
 
     def clean(self):
         super().clean()

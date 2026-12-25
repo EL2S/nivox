@@ -42,6 +42,11 @@ class ProjectCreate(PanelContentCreateView):
     form_help = "Les réalisations publiées alimentent la vitrine du Hero selon leur ordre. Ajoutez une couverture à chaque contenu ; pour une vidéo, choisissez un fichier MP4/WebM ou un lien YouTube/Vimeo."
     success_url = reverse_lazy("portfolio_panel:list")
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["auto_order"] = True
+        return kwargs
+
 
 class ProjectUpdate(PanelContentUpdateView):
     permission_required = "portfolio.change_project"
