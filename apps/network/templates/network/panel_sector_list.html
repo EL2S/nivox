@@ -1,3 +1,43 @@
 {% extends "core/cms_base.html" %}
 {% block title %}Secteurs d’activité{% endblock %}
-{% block panel_content %}<div class="panel-cms-heading"><div><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="list-filter" aria-hidden="true"></i> ORGANISATION DU RÉSEAU</p><h1>Secteurs d’activité</h1><p>Les secteurs actifs alimentent les filtres de découverte du réseau.</p></div><a class="panel-submit panel-cms-add" href="{% url 'network_panel:sector_create' %}"><i data-lucide="plus" aria-hidden="true"></i> Ajouter un secteur</a></div><div class="panel-cms-table-wrap"><table class="panel-cms-table"><thead><tr><th>Secteur</th><th>Description</th><th>Entreprises</th><th>Statut</th><th class="panel-actions-heading">Actions</th></tr></thead><tbody>{% for sector in sectors %}<tr><td><strong>{{ sector.name }}</strong></td><td>{{ sector.description|default:"—" }}</td><td>{{ sector.company_count }}</td><td><span class="panel-cms-status{% if sector.is_active %} is-published{% endif %}">{% if sector.is_active %}Actif{% else %}Inactif{% endif %}</span></td><td class="panel-cms-actions"><a class="panel-icon-action" href="{% url 'network_panel:sector_update' sector.pk %}" aria-label="Modifier {{ sector.name }}" title="Modifier"><i data-lucide="pencil" aria-hidden="true"></i></a><form method="post" action="{% url 'network_panel:sector_delete' sector.pk %}" onsubmit="return confirm('Supprimer ce secteur ?');">{% csrf_token %}<button class="panel-icon-action is-danger" type="submit" aria-label="Supprimer {{ sector.name }}" title="Supprimer"><i data-lucide="trash-2" aria-hidden="true"></i></button></form></td></tr>{% empty %}<tr><td class="panel-cms-empty" colspan="5">Aucun secteur. Ajoutez-en un avant de créer la première entreprise.</td></tr>{% endfor %}</tbody></table></div><div class="network-admin-secondary-links"><a href="{% url 'network_panel:companies' %}"><i data-lucide="arrow-left" aria-hidden="true"></i> Retour aux entreprises</a></div>{% endblock %}
+{% block panel_content %}
+<div class="panel-cms-heading">
+  <div>
+    <p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="list-filter" aria-hidden="true"></i> ORGANISATION DU RÉSEAU</p>
+    <h1>Secteurs d’activité</h1>
+    <p>Les secteurs actifs alimentent les filtres de découverte du réseau.</p>
+  </div>
+  <div class="panel-cms-heading-actions network-directory-actions">
+    <a class="panel-dashboard-secondary" href="{% url 'network_panel:companies' %}"><i data-lucide="arrow-left" aria-hidden="true"></i> Retour aux entreprises</a>
+    <a class="panel-submit panel-cms-add" href="{% url 'network_panel:sector_create' %}"><i data-lucide="plus" aria-hidden="true"></i> Ajouter un secteur</a>
+  </div>
+</div>
+<div class="panel-cms-table-wrap network-sector-table-wrap">
+  <table class="panel-cms-table network-sector-table">
+    <thead><tr><th>Secteur</th><th>Description</th><th>Entreprises</th><th>Statut</th><th class="panel-actions-heading">Actions</th></tr></thead>
+    <tbody>
+      {% for sector in sectors %}
+      <tr>
+        <td><strong>{{ sector.name }}</strong></td>
+        <td>{{ sector.description|default:"—" }}</td>
+        <td>{{ sector.company_count }}</td>
+        <td><span class="panel-cms-status{% if sector.is_active %} is-published{% endif %}">{% if sector.is_active %}Actif{% else %}Inactif{% endif %}</span></td>
+        <td class="panel-cms-actions">
+          <a class="panel-icon-action" href="{% url 'network_panel:sector_update' sector.pk %}" aria-label="Modifier {{ sector.name }}" title="Modifier"><i data-lucide="pencil" aria-hidden="true"></i></a>
+          <form method="post" action="{% url 'network_panel:sector_delete' sector.pk %}" onsubmit="return confirm('Supprimer ce secteur ?');">{% csrf_token %}<button class="panel-icon-action is-danger" type="submit" aria-label="Supprimer {{ sector.name }}" title="Supprimer"><i data-lucide="trash-2" aria-hidden="true"></i></button></form>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td class="panel-cms-empty" colspan="5"><div class="panel-cms-empty-state"><span class="panel-cms-empty-icon"><i data-lucide="list-filter" aria-hidden="true"></i></span><h2>Aucun secteur enregistré</h2><p>Créez un secteur pour organiser les entreprises du réseau et alimenter les filtres publics.</p><a class="panel-empty-action" href="{% url 'network_panel:sector_create' %}"><i data-lucide="plus" aria-hidden="true"></i> Ajouter un secteur</a></div></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page_obj.has_other_pages %}
+<nav class="panel-pagination" aria-label="Pagination des secteurs">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Précédent</a>{% endif %}
+  <span>Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Suivant</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

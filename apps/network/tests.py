@@ -233,3 +233,47 @@ class NetworkValidationAndPermissionTests(NetworkFixtureMixin, TestCase):
         for url in urls:
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
+
+
+class NetworkPanelLayoutTests(NetworkFixtureMixin, TestCase):
+    def setUp(self):
+        self.admin_user = get_user_model().objects.create_superuser(
+            username="panel-admin", email="panel-admin@example.test", password="pass"
+        )
+        self.client.force_login(self.admin_user)
+
+    def test_sector_table_has_working_pagination(self):
+        for number in range(21):
+            Sector.objects.create(name=f"Secteur {number:02}")
+
+        first_page = self.client.get(reverse("network_panel:sectors"))
+        second_page = self.client.get(reverse("network_panel:sectors"), {"page": "2"})
+
+        self.assertEqual(first_page.status_code, 200)
+        self.assertEqual(first_page.context["page_obj"].number, 1)
+        self.assertTrue(first_page.context["page_obj"].has_next())
+        self.assertContains(first_page, "Pagination des secteurs")
+        self.assertEqual(second_page.context["page_obj"].number, 2)
+        self.assertEqual(len(second_page.context["sectors"]), 1)
+
+    def test_company_table_keeps_filtered_pagination_and_places_actions_above_table(self):
+        sector = Sector.objects.create(name="Services")
+        for number in range(21):
+            self.make_company(f"Entreprise {number:02}", sector=sector)
+
+        response = self.client.get(reverse("network_panel:companies"), {
+            "q": "Entreprise", "secteur": str(sector.pk), "statut": "published",
+        })
+
+        self.assertEqual(response.context["page_obj"].paginator.count, 21)
+        self.assertContains(response, "Gérer les secteurs")
+        self.assertContains(response, "Demandes commerciales")
+        self.assertLess(response.content.index(b"G\xc3\xa9rer les secteurs"), response.content.index(b"<table"))
+        self.assertContains(response, f"q=Entreprise&amp;secteur={sector.pk}&amp;statut=published&amp;page=2")
+
+    def test_company_publication_form_renders_display_order_as_a_regular_field(self):
+        response = self.client.get(reverse("network_panel:company_create"))
+
+        self.assertContains(response, 'class="panel-admin-field network-order-field"')
+        self.assertContains(response, 'name="display_order"')
+        self.assertContains(response, 'class="panel-admin-field network-checkbox-field"')

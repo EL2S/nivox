@@ -254,9 +254,13 @@ def panel_sector_list(request):
     denied = _panel_forbidden(request, "network.manage_network")
     if denied:
         return denied
-    sectors = Sector.objects.annotate(company_count=Count("companies", distinct=True))
+    sectors = Sector.objects.annotate(company_count=Count("companies", distinct=True)).order_by(
+        "display_order", "name", "pk"
+    )
+    page_obj = Paginator(sectors, 20).get_page(request.GET.get("page"))
     return render(request, "network/panel_sector_list.html", {
-        "sectors": sectors, "active_content": "network", "can_manage_network": True,
+        "sectors": page_obj, "page_obj": page_obj,
+        "active_content": "network", "can_manage_network": True,
     })
 
 
