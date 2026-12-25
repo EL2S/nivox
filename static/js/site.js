@@ -47,6 +47,50 @@
     window.lucide.createIcons({ attrs: { 'stroke-width': 1.75 } });
   }
 
+  const projectLightbox = document.querySelector('[data-project-lightbox]');
+  const projectLightboxOpen = document.querySelector('[data-project-lightbox-open]');
+  const projectLightboxClose = projectLightbox?.querySelector('[data-project-lightbox-close]');
+  let lightboxReturnFocus = null;
+  if (projectLightbox && projectLightboxOpen && projectLightboxClose) {
+    projectLightboxOpen.addEventListener('click', () => {
+      lightboxReturnFocus = document.activeElement;
+      projectLightbox.showModal();
+      projectLightboxClose.focus();
+    });
+    projectLightboxClose.addEventListener('click', () => projectLightbox.close());
+    projectLightbox.addEventListener('click', (event) => {
+      if (event.target === projectLightbox) projectLightbox.close();
+    });
+    projectLightbox.addEventListener('close', () => lightboxReturnFocus?.focus());
+  }
+
+  document.querySelectorAll('[data-project-embed-player]').forEach((player) => {
+    const playButton = player.querySelector('[data-project-embed-play]');
+    if (!playButton) return;
+    playButton.addEventListener('click', () => {
+      if (player.dataset.started === 'true') return;
+      let embedUrl;
+      try {
+        embedUrl = new URL(player.dataset.videoEmbed, window.location.href);
+      } catch (error) {
+        return;
+      }
+      embedUrl.searchParams.set('autoplay', '1');
+      embedUrl.searchParams.set('controls', '1');
+      embedUrl.searchParams.set('playsinline', '1');
+      const frame = document.createElement('iframe');
+      frame.src = embedUrl.toString();
+      frame.title = player.dataset.videoTitle || 'Vidéo du projet NIVOX';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.loading = 'eager';
+      frame.setAttribute('allowfullscreen', '');
+      player.dataset.started = 'true';
+      player.replaceChildren(frame);
+      frame.focus();
+    });
+  });
+
   const showcase = document.querySelector('[data-project-gallery]');
   if (showcase) {
     const screen = showcase.closest('[data-showcase-screen]');

@@ -28,6 +28,7 @@ class FakeElement {
       toggle: (name, enabled) => enabled ? this.classes.add(name) : this.classes.delete(name),
       contains: (name) => this.classes.has(name),
     };
+    this.replaceChildren = (...children) => { this.replacedChildren = children; };
     this.textContent = '';
     this.hidden = false;
     this.inert = false;
@@ -41,6 +42,7 @@ class FakeElement {
   hasAttribute(name) { return this.attributes[name] !== undefined; }
   click() { (this.listeners.click || []).forEach((handler) => handler({ currentTarget: this })); }
   dispatch(name, event = {}) { (this.listeners[name] || []).forEach((handler) => handler(event)); }
+  focus() { this.focused = true; }
 }
 
 function createShowcase({ count = 5, videoIndexes = [], reducedMotion = false } = {}) {
@@ -266,4 +268,29 @@ test('reduced motion keeps the automatic presentation active with a minimal tran
   rig.next.click();
   await rig.flush();
   assert.match(rig.enterTransition(), /^enter-cinematic-/);
+});
+
+test('external project video embeds only after the visitor presses play', () => {
+  const trigger = new FakeElement();
+  const frame = new FakeElement();
+  const player = new FakeElement({
+    dataset: { videoEmbed: 'https://www.youtube-nocookie.com/embed/12345678901', videoTitle: 'Vidéo NIVOX' },
+    children: { '[data-project-embed-play]': trigger },
+  });
+  const document = {
+    querySelector() { return null; },
+    querySelectorAll(selector) { return selector === '[data-project-embed-player]' ? [player] : []; },
+    createElement(name) { assert.equal(name, 'iframe'); return frame; },
+  };
+  const window = { location: { href: 'https://nivoxsarl.pythonanywhere.com/' }, matchMedia: () => ({ matches: false }), addEventListener() {}, requestAnimationFrame() { return 1; } };
+  vm.runInNewContext(siteSource, { document, window, URL, console });
+  assert.equal(player.dataset.started, undefined);
+  assert.equal(typeof trigger.listeners.click?.[0], 'function');
+  trigger.click();
+  assert.equal(player.dataset.started, 'true');
+  assert.match(frame.src, /autoplay=1/);
+  assert.match(frame.src, /controls=1/);
+  assert.equal(frame.title, 'Vidéo NIVOX');
+  assert.equal(frame.allowFullscreen, true);
+  assert.equal(player.replacedChildren[0], frame);
 });

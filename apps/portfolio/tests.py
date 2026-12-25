@@ -245,6 +245,53 @@ class ProjectLikeTests(TestCase):
         self.assertContains(response, 'data-showcase-like')
         self.assertContains(response, 'data-like-count>1</span>')
 
+    def test_image_detail_uses_full_image_viewer_and_conditional_project_information(self):
+        project = self.create_project("Affiche complète")
+        project.expertise = "Design graphique,  Communication visuelle,, "
+        project.client_name = "Client NIVOX"
+        project.project_url = "https://example.com/projet"
+        project.save(update_fields=["expertise", "client_name", "project_url"])
+
+        response = self.client.get(reverse("portfolio:detail", kwargs={"slug": project.slug}))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "data-project-lightbox-open")
+        self.assertContains(response, "Visuel original · proportions conservées")
+        self.assertContains(response, "Client NIVOX")
+        self.assertContains(response, "Design graphique")
+        self.assertContains(response, "Communication visuelle")
+        self.assertContains(response, "https://example.com/projet")
+        self.assertNotContains(response, ",,")
+
+    def test_video_upload_detail_uses_native_html5_controls_and_cover_poster(self):
+        project = self.create_project("Vidéo à lire", media_type=Project.MediaType.VIDEO)
+        project.video_file = SimpleUploadedFile("clip.mp4", b"fake-video-data", content_type="video/mp4")
+        project.save(update_fields=["video_file"])
+
+        response = self.client.get(reverse("portfolio:detail", kwargs={"slug": project.slug}))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "<video", html=False)
+        self.assertContains(response, "controls", html=False)
+        self.assertContains(response, "playsinline", html=False)
+        self.assertContains(response, "preload=\"metadata\"", html=False)
+        self.assertContains(response, "poster=\"", html=False)
+        self.assertNotContains(response, 'data-project-lightbox-open')
+
+    def test_external_video_detail_keeps_cover_until_visitor_requests_play(self):
+        project = self.create_project("Vidéo externe", media_type=Project.MediaType.VIDEO)
+        project.video_file = ""
+        project.video_url = "https://youtu.be/12345678901"
+        project.save(update_fields=["video_file", "video_url"])
+
+        response = self.client.get(reverse("portfolio:detail", kwargs={"slug": project.slug}))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "data-project-embed-player")
+        self.assertContains(response, "data-project-embed-play")
+        self.assertContains(response, "youtube-nocookie.com/embed/12345678901")
+        self.assertNotContains(response, "<iframe", html=False)
+
     def test_invalid_like_state_is_rejected_and_csrf_is_enforced(self):
         project = self.create_project("Affiche NIVOX")
         client, csrf_token = self.anonymous_client_for(project)

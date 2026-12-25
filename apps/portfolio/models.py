@@ -98,6 +98,11 @@ class Project(models.Model):
         return self.title
 
     @property
+    def expertise_items(self):
+        """Return clean expertise labels for compact, accessible detail views."""
+        return [item.strip() for item in self.expertise.split(",") if item.strip()]
+
+    @property
     def video_embed_url(self):
         """Return a provider embed URL for the validated YouTube/Vimeo link."""
         if not self.video_url:

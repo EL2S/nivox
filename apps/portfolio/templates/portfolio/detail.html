@@ -10,9 +10,77 @@
 <body><a class="skip-link" href="#contenu">Aller au contenu</a>
   {% with active_nav="realisations" %}{% include "partials/site_header.html" %}{% endwith %}
   <main id="contenu" class="project-detail-page">
-    <header class="project-detail-heading"><div class="container"><a class="text-link" href="{% url 'portfolio:liste' %}"><i data-lucide="arrow-left" aria-hidden="true"></i> Toutes les réalisations</a><p class="eyebrow eyebrow-blue" data-reveal="fade">{{ project.get_category_display }} <span class="eyebrow-rule"></span></p><h1 data-reveal="words">{{ project.title }}</h1><p class="project-detail-excerpt" data-reveal="fade">{{ project.excerpt }}</p><div class="project-detail-meta">{% if project.client_name %}<span><small>CLIENT</small>{{ project.client_name }}</span>{% endif %}<span><small>PUBLICATION</small>{{ project.published_at|date:"d F Y" }}</span>{% if project.expertise %}<span><small>EXPERTISES</small>{{ project.expertise }}</span>{% endif %}</div></div></header>
-    <div class="container project-detail-cover" data-reveal="fade"><img src="{{ project.cover.url }}" alt="{{ project.cover_alt }}">{% include "partials/project_like.html" %}</div>
-    <section class="section project-detail-body"><div class="container"><div class="project-detail-copy">{{ project.description|linebreaks }}{% if project.project_url %}<a class="button" href="{{ project.project_url }}" target="_blank" rel="noopener noreferrer">Voir le projet <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>{% endif %}</div></div></section>
+    <header class="project-detail-heading">
+      <div class="container">
+        <nav class="project-breadcrumb" aria-label="Fil d’Ariane">
+          <a href="{% url 'pages:accueil' %}">Accueil</a><span aria-hidden="true">/</span>
+          <a href="{% url 'portfolio:liste' %}">Réalisations</a><span aria-hidden="true">/</span>
+          <span aria-current="page">{{ project.title }}</span>
+        </nav>
+        <p class="eyebrow eyebrow-blue" data-reveal="fade">{{ project.get_category_display }} <span class="eyebrow-rule"></span></p>
+        <h1 data-reveal="words">{{ project.title }}</h1>
+        <p class="project-detail-excerpt" data-reveal="fade">{{ project.excerpt }}</p>
+        {% if project.client_name %}<p class="project-detail-client"><span>Création pour</span><strong>{{ project.client_name }}</strong></p>{% endif %}
+      </div>
+    </header>
+
+    <section class="project-detail-media-section" aria-label="Média du projet">
+      <div class="container">
+        {% if project.media_type == "video" and project.video_file %}
+          <div class="project-detail-media project-detail-media--video" data-reveal="fade">
+            <video controls playsinline preload="metadata" poster="{{ project.cover.url }}" aria-label="Vidéo du projet : {{ project.title }}">
+              <source src="{{ project.video_file.url }}">
+              Votre navigateur ne peut pas lire cette vidéo. Vous pouvez <a href="{{ project.video_file.url }}">télécharger le fichier vidéo</a>.
+            </video>
+          </div>
+          <div class="project-detail-media-actions">{% include "partials/project_like.html" %}</div>
+        {% elif project.media_type == "video" and project.video_embed_url %}
+          <div class="project-detail-media project-detail-media--video project-detail-embed-player" data-project-embed-player data-video-embed="{{ project.video_embed_url }}" data-video-title="Vidéo du projet : {{ project.title }}" data-reveal="fade">
+            <button class="project-detail-embed-trigger" type="button" data-project-embed-play aria-label="Lire la vidéo : {{ project.title }}">
+              <img src="{{ project.cover.url }}" alt="{{ project.cover_alt }}" fetchpriority="high" decoding="async">
+              <span class="project-detail-embed-play"><i data-lucide="play" aria-hidden="true"></i></span>
+              <span class="project-detail-embed-label">Lire la vidéo</span>
+            </button>
+          </div>
+          <div class="project-detail-media-actions">{% include "partials/project_like.html" %}</div>
+        {% elif project.media_type == "image" %}
+          <figure class="project-detail-media project-detail-media--image" data-reveal="fade">
+            <button class="project-detail-image-trigger" type="button" data-project-lightbox-open aria-label="Agrandir l’affiche : {{ project.title }}">
+              <img src="{{ project.cover.url }}" alt="{{ project.cover_alt }}" fetchpriority="high" decoding="async">
+              <span class="project-detail-zoom-hint"><i data-lucide="expand" aria-hidden="true"></i><span>Voir en grand</span></span>
+            </button>
+            <figcaption class="project-detail-media-caption">Visuel original · proportions conservées</figcaption>
+            {% include "partials/project_like.html" %}
+          </figure>
+          <dialog class="project-lightbox" data-project-lightbox aria-label="Affiche agrandie : {{ project.title }}">
+            <button class="project-lightbox-close" type="button" data-project-lightbox-close aria-label="Fermer l’affiche agrandie"><i data-lucide="x" aria-hidden="true"></i></button>
+            <img src="{{ project.cover.url }}" alt="{{ project.cover_alt }}">
+          </dialog>
+        {% else %}
+          <figure class="project-detail-media project-detail-media--image" data-reveal="fade">
+            <img src="{{ project.cover.url }}" alt="{{ project.cover_alt }}" fetchpriority="high" decoding="async">
+            {% include "partials/project_like.html" %}
+          </figure>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="project-detail-information" aria-label="Informations sur le projet">
+      <div class="container project-detail-information-grid">
+        <div class="project-detail-story">
+          <p class="eyebrow eyebrow-blue">Le projet <span class="eyebrow-rule"></span></p>
+          <div class="project-detail-copy">{{ project.description|linebreaks }}</div>
+          {% if project.project_url %}<a class="button project-detail-link" href="{{ project.project_url }}" target="_blank" rel="noopener noreferrer">Voir le projet <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>{% endif %}
+        </div>
+        {% if project.expertise_items %}
+          <aside class="project-detail-facts" aria-label="Expertises mobilisées">
+            <h2>Expertises mobilisées</h2>
+            <ul class="project-detail-expertise-list">{% for expertise in project.expertise_items %}<li>{{ expertise }}</li>{% endfor %}</ul>
+          </aside>
+        {% endif %}
+      </div>
+    </section>
+
     <section class="collection-bottom-cta"><div class="container"><p class="eyebrow eyebrow-blue">Le prochain projet pourrait être le vôtre <span class="eyebrow-rule"></span></p><h2>Faisons avancer<br><em>votre idée.</em></h2><a class="button" href="{% url 'pages:accueil' %}#contact">Parlons de votre projet <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div></section>
   </main>
   {% include "partials/site_footer.html" %}
