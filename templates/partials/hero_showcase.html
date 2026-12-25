@@ -12,9 +12,9 @@
       {% if hero_projects %}
         <div class="showcase-gallery" data-project-gallery aria-label="Présentation automatique des réalisations">
           {% for project in hero_projects %}
-            <article class="showcase-slide{% if forloop.first %} is-active{% endif %}" data-showcase-slide data-project-type="{{ project.media_type }}" style="--showcase-bg: url('{{ project.cover.url }}')" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+            <article class="showcase-slide{% if forloop.first %} is-active{% endif %}" data-showcase-slide data-showcase-background="{{ project.cover.url }}" data-project-type="{{ project.media_type }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
               {% if project.media_type == "video" and project.video_file %}
-                <video class="showcase-media" data-showcase-video data-poster="{{ project.cover.url }}" preload="none" muted playsinline controls>
+                <video class="showcase-media" data-showcase-video data-poster="{{ project.cover.url }}" preload="none" muted playsinline>
                   <source src="{{ project.video_file.url }}">
                 </video>
               {% elif project.media_type == "video" and project.video_embed_url %}
@@ -25,13 +25,17 @@
               {% else %}
                 <img class="showcase-media" data-showcase-image{% if forloop.first %} src="{{ project.cover.url }}" fetchpriority="high"{% else %} data-media-src="{{ project.cover.url }}" loading="lazy"{% endif %} alt="{{ project.cover_alt }}" decoding="async">
               {% endif %}
-              <div class="showcase-slide-caption"><span>{{ project.get_media_type_display }}</span><strong>{{ project.title }}</strong></div>
             </article>
           {% endfor %}
         </div>
+        <nav class="showcase-sequence" data-showcase-sequence aria-label="Choisir une réalisation">
+          {% for project in hero_projects %}<button type="button" data-showcase-segment aria-label="Afficher {{ project.title }}"{% if forloop.first %} aria-current="step"{% endif %}><span></span></button>{% endfor %}
+        </nav>
+        <div class="showcase-video-progress" data-video-progress hidden role="progressbar" aria-label="Progression de la vidéo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-video-progress-fill></span></div>
         <div class="showcase-controls">
-          <div class="showcase-progress" aria-hidden="true"><span data-showcase-progress></span></div>
-          <button class="showcase-toggle" type="button" data-showcase-toggle aria-label="Mettre la vitrine en pause"><i data-lucide="pause" aria-hidden="true"></i><span data-showcase-toggle-label>Pause</span></button>
+          <button class="showcase-control" type="button" data-showcase-previous aria-label="Réalisation précédente"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+          <button class="showcase-control showcase-control-main" type="button" data-showcase-toggle aria-label="Mettre la vitrine en pause" aria-pressed="false"><span data-showcase-play-icon hidden><i data-lucide="play" aria-hidden="true"></i></span><span data-showcase-pause-icon><i data-lucide="pause" aria-hidden="true"></i></span></button>
+          <button class="showcase-control" type="button" data-showcase-next aria-label="Réalisation suivante"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
         </div>
       {% else %}
         <div class="showcase-empty">
