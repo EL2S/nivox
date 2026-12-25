@@ -1,0 +1,14 @@
+Bonjour,
+
+Vous avez demandé à recevoir les actualités, conseils et nouveautés de NIVOX.
+Confirmez votre adresse e-mail pour finaliser votre inscription :
+
+{{ confirmation_url }}
+
+Si vous n’êtes pas à l’origine de cette demande, vous pouvez simplement ignorer cet e-mail. Aucune inscription ne sera activée sans confirmation.
+
+À bientôt,
+L’équipe NIVOX
+
+NIVOX — Communication · Création · Numérique
+Vous recevez ce message à la suite d’une demande d’inscription sur le site NIVOX.

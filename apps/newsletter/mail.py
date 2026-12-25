@@ -1,7 +1,8 @@
 import logging
 
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
 from django.urls import reverse
 
 
@@ -25,19 +26,18 @@ def send_subscription_confirmation(request, subscriber):
         reverse("newsletter:confirm", kwargs={"token": subscriber.token})
     )
     try:
-        return send_mail(
+        context = {"confirmation_url": url}
+        message = EmailMultiAlternatives(
             subject="Confirmez votre inscription à la newsletter NIVOX",
-            message=(
-                "Bonjour,\n\n"
-                "Pour confirmer votre inscription aux actualités NIVOX, ouvrez ce lien :\n"
-                f"{url}\n\n"
-                "Si vous n’êtes pas à l’origine de cette demande, ignorez ce message.\n\n"
-                "L’équipe NIVOX"
-            ),
+            body=render_to_string("newsletter/emails/confirmation.txt", context),
             from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[subscriber.email],
-            fail_silently=False,
-        ) == 1
+            to=[subscriber.email],
+        )
+        message.attach_alternative(
+            render_to_string("newsletter/emails/confirmation.html", context),
+            "text/html",
+        )
+        return message.send(fail_silently=False) == 1
     except Exception:
         logger.exception("Échec d’envoi de confirmation newsletter pour l’abonné %s", subscriber.pk)
         return False

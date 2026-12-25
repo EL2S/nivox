@@ -53,7 +53,14 @@ class NewsletterPublicFlowTests(TestCase):
         subscriber = NewsletterSubscriber.objects.get(email="person@example.com")
         self.assertEqual(subscriber.status, NewsletterSubscriber.Status.PENDING)
         self.assertEqual(len(mail.outbox), 1)
-        self.assertIn(str(subscriber.token), mail.outbox[0].body)
+        text_body = mail.outbox[0].body
+        self.assertIn(str(subscriber.token), text_body)
+        self.assertEqual(len(mail.outbox[0].alternatives), 1)
+        html_body, mime_type = mail.outbox[0].alternatives[0]
+        self.assertEqual(mime_type, "text/html")
+        self.assertIn("Confirmer mon inscription", html_body)
+        self.assertIn(str(subscriber.token), html_body)
+        self.assertIn("href=\"http://testserver/newsletter/confirmer/", html_body)
 
         confirmation_url = reverse("newsletter:confirm", kwargs={"token": subscriber.token})
         self.client.get(confirmation_url)
