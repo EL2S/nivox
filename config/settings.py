@@ -268,6 +268,7 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "10"))
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "")
 CONTACT_RECIPIENT_EMAIL = os.getenv("CONTACT_RECIPIENT_EMAIL", "")
+PUBLIC_SITE_URL = os.getenv("PUBLIC_SITE_URL", "https://nivoxsarl.pythonanywhere.com").rstrip("/")
 
 
 # ============================================================

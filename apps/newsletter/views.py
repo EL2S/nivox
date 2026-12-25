@@ -17,7 +17,7 @@ from apps.core.views import panel_access_required
 
 from .forms import NewsletterSubscriptionForm
 from .mail import email_delivery_configured, send_subscription_confirmation
-from .models import NewsletterSubscriber
+from .models import EditorialCampaign, NewsletterSubscriber
 
 
 def _rate_limit_key(request):
@@ -204,6 +204,19 @@ def panel_subscriber_list(request):
         "search_query": search,
         "status_filter": status_filter,
         "status_choices": NewsletterSubscriber.Status.choices,
+        "active_content": "newsletter",
+        "can_manage_newsletter": True,
+    })
+
+
+@panel_access_required
+def panel_campaign_list(request):
+    if not (request.user.is_superuser or request.user.has_perm("newsletter.manage_newsletter")):
+        return HttpResponseForbidden("Vous n’avez pas l’autorisation de gérer la newsletter.")
+    page_obj = Paginator(EditorialCampaign.objects.select_related("content_type"), 25).get_page(request.GET.get("page"))
+    return render(request, "newsletter/panel_campaign_list.html", {
+        "campaigns": page_obj,
+        "page_obj": page_obj,
         "active_content": "newsletter",
         "can_manage_newsletter": True,
     })

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Une nouvelle publication NIVOX</title>
+<style>
+  @media screen and (max-width:600px){.email-shell{width:100%!important}.email-card{padding:28px 22px!important}.email-title{font-size:28px!important;line-height:1.2!important}.cover-image{height:auto!important}}
+</style></head>
+<body style="margin:0;padding:0;background:#f3f6fb;font-family:Arial,Helvetica,sans-serif;color:#142238;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Une nouvelle publication vient d’être mise en ligne sur NIVOX.</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f3f6fb;"><tr><td align="center" style="padding:32px 14px;">
+  <table role="presentation" class="email-shell" width="600" cellspacing="0" cellpadding="0" border="0" style="width:600px;max-width:600px;">
+    <tr><td style="padding:0 0 18px;text-align:center;"><a href="{{ site_url }}" style="text-decoration:none;"><img src="{{ logo_url }}" width="150" alt="NIVOX" style="display:inline-block;width:150px;max-width:45%;height:auto;border:0;"></a></td></tr>
+    <tr><td class="email-card" style="padding:38px 42px;background:#ffffff;border:1px solid #e0e7f0;border-radius:18px;">
+      <p style="margin:0 0 12px;color:#1768d5;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;">{{ campaign.content_kind }}</p>
+      <h1 class="email-title" style="margin:0 0 18px;color:#142238;font-size:34px;line-height:1.15;letter-spacing:-.8px;">Une nouvelle publication à découvrir</h1>
+      {% if campaign.cover_url %}<img class="cover-image" src="{{ campaign.cover_url }}" alt="" width="516" style="display:block;width:100%;height:auto;max-height:320px;object-fit:cover;border:0;border-radius:12px;margin:0 0 24px;">{% endif %}
+      <h2 style="margin:0 0 12px;color:#142238;font-size:22px;line-height:1.3;">{{ campaign.content_title }}</h2>
+      {% if campaign.summary %}<p style="margin:0 0 26px;color:#586b84;font-size:16px;line-height:1.65;">{{ campaign.summary|linebreaksbr }}</p>{% else %}<p style="margin:0 0 26px;color:#586b84;font-size:16px;line-height:1.65;">Découvrez cette nouvelle publication et les dernières actualités de NIVOX.</p>{% endif %}
+      <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" bgcolor="#1768d5" style="border-radius:9px;"><a href="{{ campaign.public_url }}" style="display:inline-block;padding:15px 23px;color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none;border-radius:9px;">Découvrir sur NIVOX&nbsp; &#8599;</a></td></tr></table>
+      <p style="margin:28px 0 0;color:#586b84;font-size:15px;line-height:1.6;">Merci de suivre NIVOX. À bientôt,<br><strong style="color:#142238;">L’équipe NIVOX</strong></p>
+    </td></tr>
+    <tr><td style="padding:20px 12px 0;text-align:center;color:#7b8ca3;font-size:12px;line-height:1.7;">Vous recevez cet e-mail car vous avez confirmé votre inscription à la newsletter NIVOX.<br><a href="{{ unsubscribe_url }}" style="color:#536780;text-decoration:underline;">Se désabonner</a> &nbsp;·&nbsp; <a href="{{ site_url }}" style="color:#536780;text-decoration:underline;">NIVOX</a></td></tr>
+  </table>
+</td></tr></table>
+</body></html>

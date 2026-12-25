@@ -6,3 +6,6 @@ class NewsletterConfig(AppConfig):
     name = "apps.newsletter"
     label = "newsletter"
     verbose_name = "Newsletter NIVOX"
+
+    def ready(self):
+        from . import editorial_notifications  # noqa: F401

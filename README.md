@@ -57,6 +57,9 @@ Les tests Django utilisent la base définie dans `config/settings.py`. Configure
 - Une réalisation requiert une image de couverture. Le type vidéo accepte un fichier MP4/WebM (100 Mo maximum) ou un lien YouTube/Vimeo HTTPS; une image de couverture reste nécessaire pour la vignette.
 - Les demandes du formulaire public sont enregistrées dans `ContactMessage` et apparaissent dans le panneau pour un compte ayant le rôle de gestion des demandes.
 - Les notifications et accusés de réception dépendent de `DEFAULT_FROM_EMAIL`, `EMAIL_*` et des adresses configurées dans le panneau. En développement, le backend console écrit les messages dans la sortie du serveur.
+- Les nouvelles actualités, réalisations et fiches d’entreprise publiques créent une campagne newsletter unique. Seuls les abonnés actifs à la date de publication sont ciblés. Les e-mails sont envoyés individuellement avec une version HTML et texte, et les désabonnements sont revérifiés juste avant chaque envoi.
+- Configurez `PUBLIC_SITE_URL` avec l’URL HTTPS publique du site. L’historique est visible dans **Panel → Newsletter → Historique des envois**; les tentatives et erreurs sont également consultables dans l’administration Django.
+- L’envoi ne se fait pas pendant l’enregistrement d’un contenu. Sur PythonAnywhere, configurez une **Scheduled task** récurrente (par exemple toutes les 5 minutes) pour exécuter `python manage.py send_editorial_notifications --batch-size 50` depuis le projet et son environnement virtuel. Chaque passage traite au plus 50 destinataires par campagne; les échecs SMTP sont retentés jusqu’à trois tentatives. Les messages dont le résultat SMTP est ambigu après une interruption ne sont pas renvoyés automatiquement afin d’éviter un doublon.
 - Les médias téléversés se trouvent sous `MEDIA_ROOT`. En production, configurez un stockage/serveur média adapté et des sauvegardes; Django ne sert les médias automatiquement qu’en mode debug.
 
 ## Réseau professionnel

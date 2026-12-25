@@ -1,7 +1,7 @@
 {% extends "core/cms_base.html" %}
 {% block title %}Gestion de la newsletter{% endblock %}
 {% block panel_content %}
-<div class="panel-cms-heading"><div><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="mail-plus" aria-hidden="true"></i> RELATION ABONNÉS</p><h1>Gestion de la newsletter</h1><p>Recherchez les adresses et suivez leur statut d’inscription.</p></div></div>
+<div class="panel-cms-heading"><div><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="mail-plus" aria-hidden="true"></i> RELATION ABONNÉS</p><h1>Gestion de la newsletter</h1><p>Recherchez les adresses et suivez leur statut d’inscription.</p></div><a class="panel-back-link" href="{% url 'newsletter_panel:campaigns' %}"><i data-lucide="send" aria-hidden="true"></i> Historique des envois</a></div>
 <section class="panel-dashboard-stats newsletter-admin-stats" aria-label="Statistiques newsletter">
   <article class="panel-stat-card"><span class="panel-stat-icon"><i data-lucide="users-round" aria-hidden="true"></i></span><span class="panel-stat-label">Toutes les adresses</span><strong>{{ counts.total }}</strong><small>Enregistrées</small></article>
   <article class="panel-stat-card"><span class="panel-stat-icon"><i data-lucide="mail-check" aria-hidden="true"></i></span><span class="panel-stat-label">Abonnés actifs</span><strong>{{ counts.active }}</strong><small>Inscription confirmée</small></article>

@@ -1,0 +1,13 @@
+Bonjour,
+
+Une nouvelle publication NIVOX est disponible : {{ campaign.content_title }}.
+
+{{ campaign.summary }}
+
+Découvrir sur NIVOX : {{ campaign.public_url }}
+
+Vous recevez ce message car vous avez confirmé votre inscription à la newsletter NIVOX.
+Se désabonner : {{ unsubscribe_url }}
+
+L’équipe NIVOX
+{{ site_url }}
