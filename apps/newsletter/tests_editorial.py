@@ -115,6 +115,34 @@ class EditorialNotificationTests(TestCase):
         article.save()
         self.assertEqual(send.call_count, 51)
 
+    def test_three_active_subscribers_each_receive_one_publication_email(self):
+        active_addresses = {
+            "fezam78s@gmail.com",
+            "elassadhafez1@gmail.com",
+            "hafezelassadalhadhur@gmail.com",
+        }
+        NewsletterSubscriber.objects.bulk_create([
+            NewsletterSubscriber(email=email, status=NewsletterSubscriber.Status.ACTIVE)
+            for email in active_addresses
+        ])
+        NewsletterSubscriber.objects.create(
+            email="unsubscribed@example.com",
+            status=NewsletterSubscriber.Status.UNSUBSCRIBED,
+        )
+        Article.objects.create(
+            title="Test de diffusion", excerpt="Résumé", body="Texte", is_published=True
+        )
+
+        first = process_editorial_notifications()
+        second = process_editorial_notifications()
+
+        deliveries = list(NewsletterDelivery.objects.order_by("recipient_email"))
+        self.assertEqual(first["sent"], 3)
+        self.assertEqual(second["sent"], 0)
+        self.assertEqual({delivery.recipient_email for delivery in deliveries}, active_addresses)
+        self.assertTrue(all(delivery.status == NewsletterDelivery.Status.SENT for delivery in deliveries))
+        self.assertTrue(all(delivery.attempts == 1 for delivery in deliveries))
+
     def test_unsubscribe_before_delivery_is_skipped(self):
         subscriber = NewsletterSubscriber.objects.create(email="leave@example.com")
         article = Article.objects.create(title="Publication", excerpt="Résumé", body="Texte", is_published=True)

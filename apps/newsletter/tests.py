@@ -53,6 +53,8 @@ class NewsletterPublicFlowTests(TestCase):
         subscriber = NewsletterSubscriber.objects.get(email="person@example.com")
         self.assertEqual(subscriber.status, NewsletterSubscriber.Status.PENDING)
         self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].from_email, "NIVOX <sender@example.com>")
+        self.assertEqual(mail.outbox[0].reply_to, ["sender@example.com"])
         text_body = mail.outbox[0].body
         self.assertIn(str(subscriber.token), text_body)
         self.assertEqual(len(mail.outbox[0].alternatives), 1)

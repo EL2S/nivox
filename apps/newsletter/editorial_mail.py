@@ -1,12 +1,11 @@
 import logging
 
 from django.conf import settings
-from django.core.mail import EmailMultiAlternatives
 from django.contrib.staticfiles.storage import staticfiles_storage
-from django.template.loader import render_to_string
 from django.urls import reverse
 
 from .editorial_notifications import _site_url
+from .mail import send_newsletter_email
 
 
 logger = logging.getLogger(__name__)
@@ -29,25 +28,11 @@ def send_editorial_delivery(delivery):
         "site_url": settings.PUBLIC_SITE_URL,
     }
     title = " ".join(campaign.content_title.split())[:180]
-    subject = f"NIVOX — {campaign.content_kind} : {title}"
-    sender = settings.NEWSLETTER_FROM_EMAIL or settings.DEFAULT_FROM_EMAIL
-    reply_to = settings.NEWSLETTER_REPLY_TO or settings.EMAIL_HOST_USER or sender
-    message = EmailMultiAlternatives(
-        subject=subject,
-        body=render_to_string("newsletter/emails/editorial_notification.txt", context),
-        from_email=sender,
-        to=[delivery.recipient_email],
-        reply_to=[reply_to] if reply_to else None,
-        headers={
-            "List-Unsubscribe": f"<{unsubscribe_url}>",
-            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-        },
+    return send_newsletter_email(
+        subject=f"NIVOX — {campaign.content_kind} : {title}",
+        text_template="newsletter/emails/editorial_notification.txt",
+        html_template="newsletter/emails/editorial_notification.html",
+        context=context,
+        recipient=delivery.recipient_email,
+        unsubscribe_url=unsubscribe_url,
     )
-    message.attach_alternative(
-        render_to_string("newsletter/emails/editorial_notification.html", context),
-        "text/html",
-    )
-    sent = message.send(fail_silently=False) == 1
-    if not sent:
-        logger.error("Le serveur mail n’a confirmé aucun message pour la notification #%s", campaign.pk)
-    return sent
