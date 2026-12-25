@@ -9,6 +9,7 @@
       <a class="nav-link{% if active_nav == 'services' %} is-current{% endif %}" href="{% url 'pages:services' %}"{% if active_nav == 'services' %} aria-current="page"{% endif %}>Services</a>
       <a class="nav-link{% if active_nav == 'realisations' %} is-current{% endif %}" href="{% url 'portfolio:liste' %}"{% if active_nav == 'realisations' %} aria-current="page"{% endif %}>Réalisations</a>
       <a class="nav-link{% if active_nav == 'actualites' %} is-current{% endif %}" href="{% url 'actualites:liste' %}"{% if active_nav == 'actualites' %} aria-current="page"{% endif %}>Actualités</a>
+      <a class="nav-link{% if active_nav == 'reseau' %} is-current{% endif %}" href="{% url 'network:companies' %}"{% if active_nav == 'reseau' %} aria-current="page"{% endif %}>Réseau</a>
       <a class="nav-link" href="{% url 'pages:accueil' %}#contact">Contact</a>
       <a class="button button-small nav-cta" href="{% url 'pages:accueil' %}#contact">Parlons de votre projet <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
     </nav>

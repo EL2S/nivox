@@ -17,6 +17,7 @@ from apps.actualites.models import Article
 from apps.contacts.models import ContactMessage
 from apps.portfolio.models import Project
 from apps.newsletter.models import NewsletterSubscriber
+from apps.network.models import Company, CommercialInquiry
 from apps.core.audit import record_activity
 from apps.core.forms import (
     SiteSettingsForm, UserCreateForm, UserListFilterForm, UserUpdateForm,
@@ -107,6 +108,14 @@ def panel_dashboard(request):
         total=Count("pk"),
         active=Count("pk", filter=Q(status=NewsletterSubscriber.Status.ACTIVE)),
     ) if can_manage_newsletter else {"total": 0, "active": 0}
+    can_manage_network = request.user.is_superuser or request.user.has_perm("network.manage_network")
+    can_manage_inquiries = request.user.is_superuser or request.user.has_perm("network.manage_commercial_inquiries")
+    network_stats = Company.objects.aggregate(
+        total=Count("pk"), published=Count("pk", filter=Q(is_published=True, is_archived=False)),
+    ) if can_manage_network else {"total": 0, "published": 0}
+    inquiry_stats = CommercialInquiry.objects.aggregate(
+        total=Count("pk"), new=Count("pk", filter=Q(status=CommercialInquiry.Status.NEW)),
+    ) if can_manage_inquiries else {"total": 0, "new": 0}
 
     recent_items = []
     if can_projects:
@@ -144,6 +153,8 @@ def panel_dashboard(request):
         "article_stats": article_stats,
         "contact_stats": contact_stats,
         "newsletter_stats": newsletter_stats,
+        "network_stats": network_stats,
+        "inquiry_stats": inquiry_stats,
         "recent_items": recent_items[:7],
         "can_manage_users": request.user.is_superuser,
         "can_manage_settings": request.user.is_superuser or request.user.has_perm("core.manage_site_settings"),
@@ -151,6 +162,8 @@ def panel_dashboard(request):
         "can_manage_articles": can_articles,
         "can_manage_contacts": request.user.is_superuser or request.user.has_perm("contacts.manage_contact_messages"),
         "can_manage_newsletter": can_manage_newsletter,
+        "can_manage_network": can_manage_network,
+        "can_manage_inquiries": can_manage_inquiries,
         "can_manage_content": can_projects or can_articles,
         "can_add_project": request.user.is_superuser or request.user.has_perm("portfolio.add_project"),
         "can_add_article": request.user.is_superuser or request.user.has_perm("actualites.add_article"),

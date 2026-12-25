@@ -200,4 +200,57 @@ a.panel-stat-card:hover{transform:translateY(-2px);border-color:#b8d2f0}
 .panel-contact-status-form h2{margin-bottom:15px}
 .panel-contact-status-form .panel-cms-form-actions{margin-top:14px;padding-top:14px}
 .panel-contact-status-form .panel-submit{min-height:39px}
+/* Réseau professionnel NIVOX */
+.network-admin-stats{margin:0 0 16px}
+.network-admin-table{min-width:860px}
+.network-inquiry-table{min-width:960px}
+.network-admin-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.network-admin-form-grid .is-wide{grid-column:1/-1}
+.network-panel-form fieldset{margin:0 0 14px;padding:17px 18px;border:1px solid var(--panel-line);border-radius:5px;background:#fff}
+.network-panel-form legend{padding:0 7px;color:var(--panel-night);font:600 14px var(--panel-display)}
+.network-panel-form .network-admin-form-note{margin:0 0 13px;color:#77889d;font-size:10px;line-height:1.55}
+.network-panel-form .network-checkbox-field{display:grid;grid-template-columns:18px minmax(0,1fr);align-items:start;gap:6px 9px}
+.network-panel-form .network-checkbox-field input[type=checkbox]{grid-row:1/3;margin-top:3px}
+.network-panel-form .network-checkbox-field label{font-weight:650}
+.network-panel-form .network-checkbox-field small{grid-column:2}
+.network-panel-errors{margin:0 0 14px;padding:11px 13px;border:1px solid #e5bcbc;border-radius:4px;background:#fff6f6;color:#a63535;font-size:11px}
+.network-admin-secondary-links{display:flex;flex-wrap:wrap;gap:10px 22px;margin:20px 0 4px}
+.network-admin-secondary-links a{display:inline-flex;align-items:center;gap:8px;color:var(--panel-blue);font-size:11px;font-weight:650;text-decoration:none}
+.network-admin-secondary-links .lucide{width:15px;height:15px}
+.network-panel-heading-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.network-company-admin-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:center;gap:14px;margin:0 0 22px;padding:15px 18px;border:1px solid var(--panel-line);border-radius:5px;background:#fff}
+.network-company-admin-summary>div{display:grid;gap:5px;min-width:0}
+.network-company-admin-summary>div>span{color:#8996a6;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.network-company-admin-summary>div>strong{color:var(--panel-night);font-size:12px}
+.network-company-admin-summary form{margin:0}
+.network-archive-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 12px;border:1px solid var(--panel-line);border-radius:4px;background:#fff;color:#51657d;font:600 11px var(--panel-body);cursor:pointer}
+.network-archive-button:hover{border-color:#b8c9dc;color:var(--panel-blue)}
+.network-archive-button .lucide{width:15px;height:15px}
+.network-panel-resource{margin:0 0 22px;padding:18px;border:1px solid var(--panel-line);border-radius:5px;background:#fff}
+.network-panel-resource-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px}
+.network-panel-resource-heading h2{margin:4px 0 0;color:var(--panel-night);font:650 18px var(--panel-display)}
+.network-panel-resource-heading .panel-eyebrow{margin:0}
+.network-panel-resource .panel-cms-table-wrap{margin:0;border:0}
+.network-panel-resource .panel-cms-table{min-width:680px}
+.network-panel-resource .panel-cms-actions{white-space:nowrap}
+.network-panel-resource .panel-cms-actions form{display:inline-flex;margin:0}
+.network-panel-resource .panel-cms-actions .panel-icon-action{display:inline-grid;place-items:center}
+.network-inquiry-detail-layout{grid-template-columns:minmax(0,1.35fr) minmax(290px,.85fr);gap:18px}
+.network-reply-button{white-space:nowrap}
+.network-inquiry-facts{display:grid;gap:12px;margin:23px 0 0;padding-top:18px;border-top:1px solid var(--panel-line)}
+.network-inquiry-facts>div{display:grid;gap:4px}
+.network-inquiry-facts dt{color:#8996a6;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.network-inquiry-facts dd{margin:0;color:#3e526b;font-size:12px;overflow-wrap:anywhere}
+.network-inquiry-update-form{padding:18px 20px;border:1px solid var(--panel-line);border-radius:5px;background:#fff}
+.network-inquiry-update-form h2{margin:0 0 16px;color:var(--panel-night);font:600 16px var(--panel-display)}
+.network-inquiry-history{margin:22px 0;padding:19px 22px;border:1px solid var(--panel-line);border-radius:5px;background:#fff}
+.network-history-list{display:grid;gap:0;margin-top:16px}
+.network-history-event{position:relative;display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;padding:0 0 17px}
+.network-history-event:not(:last-child):after{position:absolute;top:13px;bottom:0;left:5px;width:1px;background:#dce5ef;content:""}
+.network-history-dot{z-index:1;width:11px;height:11px;margin-top:2px;border:2px solid #fff;border-radius:50%;background:var(--panel-blue);box-shadow:0 0 0 1px #b9d2f0}
+.network-history-event p{margin:0 0 5px;color:#43566d;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.network-history-event .network-history-meta{color:#8897aa;font-size:9px}
+.network-inquiry-list{min-width:900px}
 @media(max-width:760px){.panel-contact-stats{grid-template-columns:1fr}.panel-contact-detail-layout{grid-template-columns:1fr}.panel-cms-heading>.panel-submit{align-self:flex-start}.panel-contact-message{padding:20px 17px}.panel-contact-table{min-width:760px}}
+@media(max-width:760px){.network-company-admin-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.network-company-admin-summary form{grid-column:1/-1}.network-panel-resource{padding:14px}.network-panel-resource-heading{align-items:flex-start;flex-direction:column}.network-inquiry-detail-layout{grid-template-columns:1fr}.network-reply-button{align-self:flex-start}.network-inquiry-history{padding:16px}}
+@media(max-width:640px){.network-admin-form-grid{grid-template-columns:1fr}.network-admin-form-grid .is-wide{grid-column:auto}.network-panel-form fieldset{padding:14px}}

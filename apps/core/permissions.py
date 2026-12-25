@@ -7,11 +7,13 @@ from apps.contacts.models import ContactMessage
 from apps.core.models import ActivityLog, SiteSettings
 from apps.portfolio.models import Project
 from apps.newsletter.models import NewsletterSubscriber
+from apps.network.models import Company, CompanyMedia, CompanyOffer, CommercialInquiry, Sector
 
 SUPER_ADMIN = "Super Administrateur"
 EDITOR = "Responsable des réalisations et actualités"
 SETTINGS_MANAGER = "Responsable des paramètres et coordonnées"
 CONTACTS_MANAGER = "Responsable des demandes de contact"
+NETWORK_MANAGER = "Responsable du réseau professionnel"
 
 
 def permission_set(model, codenames):
@@ -39,6 +41,15 @@ def ensure_default_roles():
     contacts_manager, _ = Group.objects.get_or_create(name=CONTACTS_MANAGER)
     contacts_manager.permissions.set([
         *permission_set(ContactMessage, ("view_contactmessage", "manage_contact_messages")),
+        *permission_set(SiteSettings, ("view_panel_dashboard",)),
+    ])
+    network_manager, _ = Group.objects.get_or_create(name=NETWORK_MANAGER)
+    network_manager.permissions.set([
+        *permission_set(Company, ("view_company", "add_company", "change_company", "delete_company", "manage_network")),
+        *permission_set(Sector, ("view_sector", "add_sector", "change_sector", "delete_sector")),
+        *permission_set(CompanyOffer, ("view_companyoffer", "add_companyoffer", "change_companyoffer", "delete_companyoffer")),
+        *permission_set(CompanyMedia, ("view_companymedia", "add_companymedia", "change_companymedia", "delete_companymedia")),
+        *permission_set(CommercialInquiry, ("view_commercialinquiry", "add_commercialinquiry", "change_commercialinquiry", "delete_commercialinquiry", "manage_commercial_inquiries")),
         *permission_set(SiteSettings, ("view_panel_dashboard",)),
     ])
     Group.objects.get_or_create(name=SUPER_ADMIN)

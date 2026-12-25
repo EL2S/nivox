@@ -2,6 +2,7 @@ from apps.actualites.models import Article
 from apps.contacts.forms import ContactForm
 from apps.portfolio.models import Project
 from apps.portfolio.likes import with_like_state
+from apps.network.models import Company
 from django.db.models import Case, IntegerField, Value, When
 from django.utils import timezone
 
@@ -68,5 +69,9 @@ def homepage_context(request, contact_form=None):
             "-pk",
         ),
         "articles": Article.objects.filter(is_published=True, published_at__lte=timezone.now())[:3],
+        "network_companies": Company.objects.filter(
+            is_featured=True, is_published=True, is_archived=False,
+            published_at__lte=timezone.now(), sector__is_active=True,
+        ).select_related("sector").order_by("display_order", "name")[:3],
         "contact_form": contact_form or ContactForm(),
     }

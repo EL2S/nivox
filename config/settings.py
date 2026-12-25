@@ -80,6 +80,7 @@ INSTALLED_APPS = [
     "apps.equipe",
     "apps.contacts",
     "apps.newsletter",
+    "apps.network",
 ]
 
 

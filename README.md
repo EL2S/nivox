@@ -59,6 +59,15 @@ Les tests Django utilisent la base définie dans `config/settings.py`. Configure
 - Les notifications et accusés de réception dépendent de `DEFAULT_FROM_EMAIL`, `EMAIL_*` et des adresses configurées dans le panneau. En développement, le backend console écrit les messages dans la sortie du serveur.
 - Les médias téléversés se trouvent sous `MEDIA_ROOT`. En production, configurez un stockage/serveur média adapté et des sauvegardes; Django ne sert les médias automatiquement qu’en mode debug.
 
+## Réseau professionnel
+
+- Le catalogue public est accessible à `/reseau/`. Une fiche publique est accessible à `/reseau/<adresse-de-la-fiche>/`.
+- Le panel propose « Réseau » pour les entreprises, secteurs, offres, médias et publications, ainsi que « Demandes réseau » pour qualifier les demandes commerciales.
+- Après migration, exécutez `python manage.py setup_nivox_roles`, puis attribuez le rôle **Responsable du réseau professionnel** dans la gestion des utilisateurs. Le rôle donne accès aux fiches et aux demandes commerciales.
+- Une entreprise n’apparaît publiquement que si elle est publiée, non archivée et rattachée à un secteur actif. Cochez « Mettre en avant sur l’accueil » pour l’afficher dans la sélection de la page d’accueil.
+- Les logos, couvertures et photographies sont limités à 8 Mo et validés comme images. Les vidéos téléversées sont limitées à 100 Mo, au format MP4 ou WebM; les liens acceptés sont des URL HTTPS YouTube/Vimeo.
+- Les demandes sont enregistrées dans la base et suivies dans le panel, avec statut, responsable, notes internes et historique. Elles ne déclenchent pas d’e-mail automatique; l’équipe NIVOX peut répondre depuis la fiche de demande.
+
 ## Configuration de production
 
 Définissez explicitement `DJANGO_ENV=production`, `DJANGO_DEBUG=0`, une `DJANGO_SECRET_KEY` aléatoire et privée, `DJANGO_ALLOWED_HOSTS`, les paramètres MySQL, les origines CSRF HTTPS et les paramètres SMTP. Ne copiez jamais de vraie valeur dans `.env.example`.
