@@ -22,7 +22,7 @@
       <div class="container">
         <div class="news-section-heading"><div><p class="eyebrow eyebrow-blue" data-reveal="fade">À lire et à découvrir <span class="eyebrow-rule"></span></p><h2 data-reveal="words">Le journal NIVOX</h2></div><span class="news-result-count">{{ result_count }} article{{ result_count|pluralize }}</span></div>
         <form class="news-discovery" method="get" action="{% url 'actualites:liste' %}" role="search" aria-label="Rechercher dans les actualités">
-          <label class="news-search-field"><span class="sr-only">Rechercher un article</span><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" value="{{ search_query }}" placeholder="Rechercher un sujet ou un article" maxlength="100"></label>
+          <label class="news-search-field"><span class="sr-only">Rechercher un article</span><i data-lucide="search" aria-hidden="true"></i><input type="search" name="q" value="{{ search_query }}" placeholder="Rechercher un article ou un sujet..." maxlength="100"></label>
           <label class="news-category-field"><span class="sr-only">Filtrer par rubrique</span><select name="category"><option value="">Toutes les rubriques</option>{% for value, label in category_choices %}<option value="{{ value }}"{% if current_category == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
           <button class="news-filter-submit" type="submit">Rechercher</button>
           {% if search_query or current_category %}<a class="news-filter-reset" href="{% url 'actualites:liste' %}">Effacer</a>{% endif %}
