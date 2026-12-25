@@ -3,7 +3,6 @@
     <div class="iphone-screen" data-showcase-screen>
       <span class="iphone-island" aria-hidden="true"></span>
       <header class="showcase-header">
-        <span class="showcase-overline">Portfolio NIVOX</span>
         <div class="showcase-heading-line">
           <h2>Nos réalisations</h2>
           {% if hero_projects %}<span class="showcase-count" aria-live="polite"><span data-showcase-current>01</span><span aria-hidden="true"> / </span><span data-showcase-total>{{ hero_projects|length|stringformat:"02d" }}</span></span>{% endif %}
@@ -12,7 +11,7 @@
       {% if hero_projects %}
         <div class="showcase-gallery" data-project-gallery aria-label="Présentation automatique des réalisations">
           {% for project in hero_projects %}
-            <article class="showcase-slide{% if forloop.first %} is-active{% endif %}" data-showcase-slide data-showcase-background="{{ project.cover.url }}" data-project-type="{{ project.media_type }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+            <article class="showcase-slide{% if forloop.first %} is-active{% endif %}" data-showcase-slide data-showcase-background="{{ project.cover.url }}" data-project-type="{{ project.media_type }}" data-project-slug="{{ project.slug }}" data-like-url="{% url 'portfolio:like' project.slug %}" data-likes-count="{{ project.likes_count|default:0 }}" data-viewer-liked="{{ project.viewer_liked|yesno:'true,false' }}" data-project-title="{{ project.title }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
               {% if project.media_type == "video" and project.video_file %}
                 <video class="showcase-media" data-showcase-video data-poster="{{ project.cover.url }}" preload="none" muted playsinline>
                   <source src="{{ project.video_file.url }}">
@@ -36,6 +35,11 @@
           <button class="showcase-control" type="button" data-showcase-previous aria-label="Réalisation précédente"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
           <button class="showcase-control showcase-control-main" type="button" data-showcase-toggle aria-label="Mettre la vitrine en pause" aria-pressed="false"><span data-showcase-play-icon hidden><i data-lucide="play" aria-hidden="true"></i></span><span data-showcase-pause-icon><i data-lucide="pause" aria-hidden="true"></i></span></button>
           <button class="showcase-control" type="button" data-showcase-next aria-label="Réalisation suivante"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+          <form class="showcase-like" data-project-like data-showcase-like method="post" data-project-slug="{{ hero_projects.0.slug }}" data-like-url="{% url 'portfolio:like' hero_projects.0.slug %}" data-liked="{{ hero_projects.0.viewer_liked|yesno:'true,false' }}" data-project-title="{{ hero_projects.0.title }}">
+            {% csrf_token %}
+            <button class="project-like-button{% if hero_projects.0.viewer_liked %} is-liked{% endif %}" data-like-button type="button" aria-label="{% if hero_projects.0.viewer_liked %}Retirer votre like de{% else %}Aimer{% endif %} {{ hero_projects.0.title }}" aria-pressed="{{ hero_projects.0.viewer_liked|yesno:'true,false' }}"><i data-lucide="heart" aria-hidden="true"></i><span data-like-count>{{ hero_projects.0.likes_count|default:0 }}</span></button>
+            <span class="project-like-feedback" data-like-feedback role="status" aria-live="polite"></span>
+          </form>
         </div>
       {% else %}
         <div class="showcase-empty">

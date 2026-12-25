@@ -290,6 +290,7 @@
       setVideoProgress(0, 0);
       remaining = imageDuration;
       activateCurrentSlide(true);
+      screen.dispatchEvent(new CustomEvent('showcase:slidechange', { detail: { slide } }));
     };
 
     function advance() {
@@ -334,6 +335,111 @@
     });
 
     showSlide(0);
+  }
+
+  const likeForms = Array.from(document.querySelectorAll('[data-project-like]'));
+  const setLikeFormState = (form, liked, count, animate = true) => {
+    form.dataset.liked = String(liked);
+    const button = form.querySelector('[data-like-button]');
+    const countLabel = form.querySelector('[data-like-count]');
+    const title = form.dataset.projectTitle || 'cette réalisation';
+    if (button) {
+      const wasLiked = button.getAttribute('aria-pressed') === 'true';
+      button.setAttribute('aria-pressed', String(liked));
+      button.setAttribute('aria-label', `${liked ? 'Retirer votre like de' : 'Aimer'} ${title}`);
+      button.classList.toggle('is-liked', liked);
+      if (animate && liked && !wasLiked) {
+        button.classList.remove('like-pop');
+        void button.offsetWidth;
+        button.classList.add('like-pop');
+      }
+    }
+    if (countLabel) countLabel.textContent = String(count);
+  };
+
+  likeForms.forEach((form) => {
+    const button = form.querySelector('[data-like-button]');
+    const feedback = form.querySelector('[data-like-feedback]');
+    if (!button) return;
+
+    button.addEventListener('click', async () => {
+      if (button.disabled) return;
+      const projectSlug = form.dataset.projectSlug;
+      const projectForms = likeForms.filter((item) => item.dataset.projectSlug === projectSlug);
+      if (!projectSlug || projectForms.some((item) => item.querySelector('[data-like-button]')?.disabled)) return;
+
+      const desiredState = form.dataset.liked !== 'true';
+      projectForms.forEach((item) => {
+        const itemButton = item.querySelector('[data-like-button]');
+        if (itemButton) itemButton.disabled = true;
+        item.classList.add('is-pending');
+        const itemFeedback = item.querySelector('[data-like-feedback]');
+        if (itemFeedback) itemFeedback.textContent = '';
+      });
+
+      try {
+        const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]')?.value;
+        if (!csrfToken || !form.dataset.likeUrl) throw new Error('Configuration du like indisponible.');
+        const response = await fetch(form.dataset.likeUrl, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+            'X-CSRFToken': csrfToken,
+          },
+          body: new URLSearchParams({ liked: String(desiredState) }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || typeof result.liked !== 'boolean' || !Number.isInteger(result.count)) {
+          throw new Error('La demande n’a pas pu être enregistrée.');
+        }
+
+        likeForms
+          .filter((item) => item.dataset.projectSlug === projectSlug)
+          .forEach((item) => setLikeFormState(item, result.liked, result.count));
+        document.querySelectorAll('[data-showcase-slide]').forEach((slide) => {
+          if (slide.dataset.projectSlug === projectSlug) {
+            slide.dataset.viewerLiked = String(result.liked);
+            slide.dataset.likesCount = String(result.count);
+          }
+        });
+      } catch (error) {
+        projectForms.forEach((item) => {
+          const itemFeedback = item.querySelector('[data-like-feedback]');
+          if (itemFeedback) itemFeedback.textContent = 'Connexion impossible. Réessaie.';
+        });
+      } finally {
+        projectForms.forEach((item) => {
+          const itemButton = item.querySelector('[data-like-button]');
+          if (itemButton) itemButton.disabled = false;
+          item.classList.remove('is-pending');
+        });
+      }
+    });
+  });
+
+  const showcaseScreen = document.querySelector('[data-showcase-screen]');
+  if (showcaseScreen) {
+    const likeForm = showcaseScreen.querySelector('[data-showcase-like]');
+    const slides = Array.from(showcaseScreen.querySelectorAll('[data-showcase-slide]'));
+    const updateShowcaseLike = (slide) => {
+      if (!likeForm || !slide) return;
+      likeForm.dataset.projectSlug = slide.dataset.projectSlug;
+      likeForm.dataset.likeUrl = slide.dataset.likeUrl;
+      likeForm.dataset.projectTitle = slide.dataset.projectTitle;
+      setLikeFormState(
+        likeForm,
+        slide.dataset.viewerLiked === 'true',
+        Number(slide.dataset.likesCount || 0),
+        false,
+      );
+      const feedback = likeForm.querySelector('[data-like-feedback]');
+      if (feedback) feedback.textContent = '';
+    };
+    showcaseScreen.addEventListener('showcase:slidechange', (event) => {
+      updateShowcaseLike(event.detail.slide);
+    });
   }
 
   const particleCanvas = document.querySelector('.footer-particles');

@@ -13,6 +13,7 @@ from django.contrib.auth.views import redirect_to_login
 from django.views.decorators.http import require_POST
 
 from apps.pages.context import homepage_context
+from apps.portfolio.likes import ensure_like_cookie
 from apps.core.audit import record_activity
 from apps.core.models import SiteSettings
 
@@ -44,12 +45,13 @@ def envoyer(request):
 
     form = ContactForm(request.POST)
     if not form.is_valid():
-        return render(
+        response = render(
             request,
             "pages/accueil.html",
-            homepage_context(contact_form=form),
+            homepage_context(request=request, contact_form=form),
             status=400,
         )
+        return ensure_like_cookie(response, request)
 
     contact_message = form.save(commit=False)
     contact_message.save()

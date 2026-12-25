@@ -1,6 +1,7 @@
 from apps.actualites.models import Article
 from apps.contacts.forms import ContactForm
 from apps.portfolio.models import Project
+from apps.portfolio.likes import with_like_state
 from django.db.models import Case, IntegerField, Value, When
 from django.utils import timezone
 
@@ -45,10 +46,13 @@ SERVICES = [
 ]
 
 
-def homepage_context(contact_form=None):
-    published_projects = Project.objects.filter(
-        is_published=True,
-        published_at__lte=timezone.now(),
+def homepage_context(request, contact_form=None):
+    published_projects = with_like_state(
+        Project.objects.filter(
+            is_published=True,
+            published_at__lte=timezone.now(),
+        ).order_by("-is_featured", "-published_at", "-created_at", "-pk"),
+        request,
     )
     return {
         "services": SERVICES,

@@ -1,4 +1,5 @@
 from django.urls import reverse_lazy
+from django.db.models import Count
 
 from apps.core.content_views import (
     PanelContentCreateView,
@@ -22,7 +23,12 @@ class ProjectList(PanelContentListView):
     delete_url_name = "portfolio_panel:delete"
 
     def get_queryset(self):
-        return super().get_queryset().order_by("display_order", "-is_featured", "-published_at", "-created_at")
+        queryset = super().get_queryset().annotate(
+            likes_count=Count("likes", distinct=True),
+        )
+        if self.request.GET.get("tri") == "likes":
+            return queryset.order_by("-likes_count", "-published_at", "-pk")
+        return queryset.order_by("display_order", "-is_featured", "-published_at", "-created_at")
 
 
 class ProjectCreate(PanelContentCreateView):

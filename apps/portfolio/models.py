@@ -1,8 +1,10 @@
-from django.db import models
-from django.core.exceptions import ValidationError
-from django.utils import timezone
 import re
 from urllib.parse import parse_qs, urlsplit
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.utils import timezone
 
 from apps.core.models import unique_slug
 
@@ -124,3 +126,41 @@ class Project(models.Model):
         if re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id or ""):
             return f"https://www.youtube-nocookie.com/embed/{video_id}"
         return ""
+
+
+class ProjectLike(models.Model):
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name="likes",
+        verbose_name="réalisation",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="portfolio_likes",
+        verbose_name="utilisateur",
+    )
+    identity_key = models.CharField(
+        "identifiant du visiteur",
+        max_length=80,
+        editable=False,
+    )
+    created_at = models.DateTimeField("aimé le", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["project", "identity_key"],
+                name="uniq_project_like_identity",
+            ),
+        ]
+        indexes = [models.Index(fields=["project", "created_at"], name="project_like_date_idx")]
+        verbose_name = "like de réalisation"
+        verbose_name_plural = "likes des réalisations"
+
+    def __str__(self):
+        return f"Like de {self.project}"

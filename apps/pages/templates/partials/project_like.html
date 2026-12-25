@@ -1,0 +1,8 @@
+<form class="project-like" data-project-like data-project-slug="{{ project.slug }}" data-like-url="{% url 'portfolio:like' project.slug %}" data-liked="{{ project.viewer_liked|yesno:'true,false' }}" data-project-title="{{ project.title }}" method="post">
+  {% csrf_token %}
+  <button class="project-like-button{% if project.viewer_liked %} is-liked{% endif %}" data-like-button type="button" aria-label="{% if project.viewer_liked %}Retirer votre like de{% else %}Aimer{% endif %} {{ project.title }}" aria-pressed="{{ project.viewer_liked|yesno:'true,false' }}">
+    <i data-lucide="heart" aria-hidden="true"></i>
+    <span data-like-count>{{ project.likes_count|default:0 }}</span>
+  </button>
+  <span class="project-like-feedback" data-like-feedback role="status" aria-live="polite"></span>
+</form>

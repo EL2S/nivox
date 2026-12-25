@@ -39,6 +39,9 @@
 .panel-cms-heading h1,.panel-delete-card h1{margin:0;color:var(--panel-night);font:700 clamp(31px,4vw,42px)/1.15 var(--panel-display);letter-spacing:-.06em}
 .panel-cms-heading>div>p:last-child{max-width:600px;margin:9px 0 0;color:var(--panel-muted);font-size:12px;line-height:1.7}
 .panel-submit.panel-cms-add{width:auto;height:42px;min-height:42px;padding:0 15px;text-decoration:none;font-size:11px}
+.panel-cms-heading-actions{display:flex;align-items:center;gap:14px}
+.panel-cms-heading-actions .panel-back-link{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--panel-blue);font-size:11px;font-weight:650;white-space:nowrap}
+.panel-cms-heading-actions .panel-back-link .lucide{width:14px;height:14px}
 .panel-cms-add .lucide{width:15px;height:15px}
 .panel-cms-table-wrap{overflow-x:auto;border:1px solid var(--panel-line);border-radius:5px;background:#fff}
 .panel-cms-table{width:100%;border-collapse:collapse;text-align:left}
@@ -97,7 +100,7 @@
 .panel-delete-button .lucide{width:16px;height:16px;flex:0 0 auto}
 .panel-delete-button:hover{background:#9f2e2e}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:760px){.panel-cms-nav{gap:0;margin-right:8px}.panel-cms-nav>a{padding:8px;font-size:0}.panel-cms-nav .lucide{width:17px;height:17px}.panel-cms-main{width:calc(100% - 32px);padding-top:22px}.panel-cms-heading{align-items:flex-start;flex-direction:column}.panel-dashboard-cards{grid-template-columns:1fr}.panel-cms-form{padding:20px 16px}.panel-cms-table th,.panel-cms-table td{padding:11px 12px}}
+@media(max-width:760px){.panel-cms-nav{gap:0;margin-right:8px}.panel-cms-nav>a{padding:8px;font-size:0}.panel-cms-nav .lucide{width:17px;height:17px}.panel-cms-main{width:calc(100% - 32px);padding-top:22px}.panel-cms-heading{align-items:flex-start;flex-direction:column}.panel-cms-heading-actions{flex-wrap:wrap}.panel-dashboard-cards{grid-template-columns:1fr}.panel-cms-form{padding:20px 16px}.panel-cms-table th,.panel-cms-table td{padding:11px 12px}}
 @media(max-width:390px){.panel-user form button{font-size:0}.panel-user form button .lucide{width:16px;height:16px}.panel-delete-card{padding:22px}.panel-delete-card form{align-items:flex-start;flex-direction:column}}
 
 .panel-cms-nav>a.is-current{background:#edf5ff;color:var(--panel-blue)}

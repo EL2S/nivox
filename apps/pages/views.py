@@ -1,11 +1,15 @@
 from django.shortcuts import render
+from django.views.decorators.vary import vary_on_cookie
 
+from apps.portfolio.likes import ensure_like_cookie
 from .context import SERVICES, homepage_context
 
 
+@vary_on_cookie
 def accueil(request):
     """Page d'accueil publique de NIVOX."""
-    return render(request, "pages/accueil.html", homepage_context())
+    response = render(request, "pages/accueil.html", homepage_context(request=request))
+    return ensure_like_cookie(response, request)
 
 
 def a_propos(request):

@@ -3,12 +3,14 @@ from io import BytesIO
 
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import SimpleTestCase, TestCase
+from django.contrib.auth import get_user_model
+from django.db import IntegrityError, transaction
+from django.test import Client, SimpleTestCase, TestCase
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
 
-from .models import Project
+from .models import Project, ProjectLike
 
 
 class ProjectMediaValidationTests(SimpleTestCase):
@@ -101,3 +103,158 @@ class PublicProjectTests(TestCase):
                 reverse("portfolio:detail", kwargs={"slug": unavailable.slug})
             )
             self.assertEqual(response.status_code, 404)
+
+
+class ProjectLikeTests(TestCase):
+    def make_cover(self):
+        stream = BytesIO()
+        Image.new("RGB", (8, 8), "blue").save(stream, format="PNG")
+        return SimpleUploadedFile("cover.png", stream.getvalue(), content_type="image/png")
+
+    def create_project(self, title, media_type=Project.MediaType.IMAGE):
+        now = timezone.now()
+        return Project.objects.create(
+            title=title,
+            excerpt="Une réalisation NIVOX.",
+            description="Description publique du projet.",
+            cover=self.make_cover(),
+            cover_alt="Visuel du projet",
+            media_type=media_type,
+            video_url="https://youtu.be/12345678901" if media_type == Project.MediaType.VIDEO else "",
+            is_published=True,
+            published_at=now,
+        )
+
+    def anonymous_client_for(self, project):
+        client = Client(enforce_csrf_checks=True)
+        page = client.get(reverse("portfolio:detail", kwargs={"slug": project.slug}))
+        self.assertEqual(page.status_code, 200)
+        csrf_token = client.cookies["csrftoken"].value
+        return client, csrf_token
+
+    def send_like(self, client, csrf_token, project, liked, **extra):
+        payload = {"liked": str(liked).lower(), **extra}
+        return client.post(
+            reverse("portfolio:like", kwargs={"slug": project.slug}),
+            payload,
+            HTTP_ACCEPT="application/json",
+            HTTP_X_CSRFTOKEN=csrf_token,
+        )
+
+    def test_like_is_persisted_idempotent_removable_and_reflected_after_reload(self):
+        project = self.create_project("Affiche NIVOX")
+        client, csrf_token = self.anonymous_client_for(project)
+
+        first = self.send_like(client, csrf_token, project, True, count="999999")
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(first.json(), {"liked": True, "count": 1})
+        self.assertIn("nivox_like_visitor", client.cookies)
+        self.assertTrue(client.cookies["nivox_like_visitor"]["httponly"])
+        self.assertEqual(ProjectLike.objects.filter(project=project).count(), 1)
+
+        duplicate = self.send_like(client, csrf_token, project, True)
+        self.assertEqual(duplicate.json(), {"liked": True, "count": 1})
+        self.assertEqual(ProjectLike.objects.filter(project=project).count(), 1)
+
+        refreshed_page = client.get(reverse("portfolio:detail", kwargs={"slug": project.slug}))
+        self.assertContains(refreshed_page, 'aria-pressed="true"')
+        self.assertContains(refreshed_page, 'data-like-count>1</span>')
+
+        removed = self.send_like(client, csrf_token, project, False)
+        self.assertEqual(removed.json(), {"liked": False, "count": 0})
+        self.assertFalse(ProjectLike.objects.filter(project=project).exists())
+
+    def test_image_and_video_have_independent_like_counts(self):
+        image = self.create_project("Affiche NIVOX")
+        video = self.create_project("Vidéo NIVOX", media_type=Project.MediaType.VIDEO)
+        client, csrf_token = self.anonymous_client_for(image)
+
+        self.assertEqual(self.send_like(client, csrf_token, image, True).json()["count"], 1)
+        self.assertEqual(self.send_like(client, csrf_token, video, True).json()["count"], 1)
+        self.assertEqual(image.likes.count(), 1)
+        self.assertEqual(video.likes.count(), 1)
+
+        self.assertEqual(self.send_like(client, csrf_token, image, False).json()["count"], 0)
+        self.assertEqual(video.likes.count(), 1)
+
+    def test_database_unique_constraint_prevents_duplicate_identity(self):
+        project = self.create_project("Affiche NIVOX")
+        ProjectLike.objects.create(project=project, identity_key="visitor:stable-id")
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                ProjectLike.objects.create(project=project, identity_key="visitor:stable-id")
+
+    def test_authenticated_user_keeps_one_like_across_sessions(self):
+        project = self.create_project("Affiche NIVOX")
+        user = get_user_model().objects.create_user(username="portfolio-visitor", password="valid-test-password")
+        first_client = Client()
+        first_client.force_login(user)
+        first = first_client.post(
+            reverse("portfolio:like", kwargs={"slug": project.slug}),
+            {"liked": "true"},
+            HTTP_ACCEPT="application/json",
+        )
+        second_client = Client()
+        second_client.force_login(user)
+        second = second_client.post(
+            reverse("portfolio:like", kwargs={"slug": project.slug}),
+            {"liked": "true"},
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(first.json(), {"liked": True, "count": 1})
+        self.assertEqual(second.json(), {"liked": True, "count": 1})
+        self.assertEqual(ProjectLike.objects.filter(project=project, user=user).count(), 1)
+
+    def test_anonymous_cookie_is_marked_secure_on_https(self):
+        project = self.create_project("Affiche NIVOX")
+        client = Client(enforce_csrf_checks=True)
+        page = client.get(reverse("portfolio:detail", kwargs={"slug": project.slug}), secure=True)
+        self.assertEqual(page.status_code, 200)
+        self.assertTrue(page.cookies["nivox_like_visitor"]["secure"])
+        csrf_token = client.cookies["csrftoken"].value
+        response = self.send_like(client, csrf_token, project, True)
+        self.assertEqual(response.status_code, 200)
+
+    def test_content_panel_lists_real_like_counts(self):
+        project = self.create_project("Réalisation appréciée")
+        second_project = self.create_project("Autre réalisation")
+        ProjectLike.objects.create(project=project, identity_key="visitor:admin-check")
+        ProjectLike.objects.create(project=project, identity_key="visitor:admin-check-2")
+        admin_user = get_user_model().objects.create_superuser(
+            username="portfolio-admin",
+            email="portfolio-admin@example.com",
+            password="valid-admin-test-password",
+        )
+        client = Client()
+        client.force_login(admin_user)
+        response = client.get(reverse("portfolio_panel:list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Réalisation appréciée")
+        self.assertContains(response, "Likes")
+        sorted_response = client.get(reverse("portfolio_panel:list") + "?tri=likes")
+        content = sorted_response.content.decode()
+        self.assertLess(content.index("Réalisation appréciée"), content.index(second_project.title))
+
+    def test_homepage_hero_renders_the_compact_heading_and_real_like_state(self):
+        project = self.create_project("Affiche NIVOX")
+        ProjectLike.objects.create(project=project, identity_key="visitor:hero-check")
+        response = self.client.get(reverse("pages:accueil"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Nos réalisations")
+        self.assertNotContains(response, "Portfolio NIVOX")
+        self.assertContains(response, 'data-showcase-like')
+        self.assertContains(response, 'data-like-count>1</span>')
+
+    def test_invalid_like_state_is_rejected_and_csrf_is_enforced(self):
+        project = self.create_project("Affiche NIVOX")
+        client, csrf_token = self.anonymous_client_for(project)
+        invalid = self.send_like(client, csrf_token, project, "maybe")
+        self.assertEqual(invalid.status_code, 400)
+
+        no_csrf_client = Client(enforce_csrf_checks=True)
+        rejected = no_csrf_client.post(
+            reverse("portfolio:like", kwargs={"slug": project.slug}),
+            {"liked": "true"},
+            HTTP_ACCEPT="application/json",
+        )
+        self.assertEqual(rejected.status_code, 403)
