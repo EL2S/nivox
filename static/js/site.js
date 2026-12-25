@@ -49,24 +49,246 @@
 
   const showcase = document.querySelector('[data-project-gallery]');
   if (showcase) {
-    const filterButtons = document.querySelectorAll('[data-project-filter]');
-    const showcaseCards = showcase.querySelectorAll('[data-showcase-card]');
-    const noResults = showcase.querySelector('[data-showcase-no-results]');
-    filterButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        const selectedType = button.dataset.projectFilter;
-        filterButtons.forEach((item) => {
-          const active = item === button;
-          item.classList.toggle('is-active', active);
-          item.setAttribute('aria-pressed', String(active));
-        });
-        showcaseCards.forEach((card) => {
-          card.hidden = selectedType !== 'all' && card.dataset.projectType !== selectedType;
-        });
-        if (noResults) noResults.hidden = Array.from(showcaseCards).some((card) => !card.hidden);
-        showcase.scrollTop = 0;
+    const screen = showcase.closest('[data-showcase-screen]');
+    const slides = Array.from(showcase.querySelectorAll('[data-showcase-slide]'));
+    const currentLabel = screen.querySelector('[data-showcase-current]');
+    const totalLabel = screen.querySelector('[data-showcase-total]');
+    const progress = screen.querySelector('[data-showcase-progress]');
+    const toggle = screen.querySelector('[data-showcase-toggle]');
+    const youtubePlayers = new WeakMap();
+    const vimeoPlayers = new WeakMap();
+    const imageDuration = 5200;
+    let currentIndex = 0;
+    let paused = reduceMotion;
+    let timer = null;
+    let timerStartedAt = 0;
+    let remaining = imageDuration;
+    let youtubeApiPromise;
+    let vimeoApiPromise;
+
+    if (totalLabel) totalLabel.textContent = String(slides.length).padStart(2, '0');
+
+    const loadScript = (src, ready) => {
+      if (ready()) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const existing = document.querySelector(`script[src="${src}"]`);
+        const script = existing || document.createElement('script');
+        const onReady = () => ready() ? resolve() : window.setTimeout(onReady, 50);
+        script.addEventListener('load', onReady, { once: true });
+        script.addEventListener('error', reject, { once: true });
+        if (!existing) {
+          script.src = src;
+          script.async = true;
+          document.head.appendChild(script);
+        }
       });
+    };
+
+    const loadYoutubeApi = () => {
+      if (!youtubeApiPromise) {
+        youtubeApiPromise = new Promise((resolve, reject) => {
+          if (window.YT?.Player) return resolve();
+          const previousReady = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (typeof previousReady === 'function') previousReady();
+            resolve();
+          };
+          loadScript('https://www.youtube.com/iframe_api', () => Boolean(window.YT?.Player)).catch(reject);
+        });
+      }
+      return youtubeApiPromise;
+    };
+
+    const loadVimeoApi = () => {
+      if (!vimeoApiPromise) {
+        vimeoApiPromise = loadScript('https://player.vimeo.com/api/player.js', () => Boolean(window.Vimeo?.Player));
+      }
+      return vimeoApiPromise;
+    };
+
+    const activateEmbed = (slide, restart = false) => {
+      const frame = slide.querySelector('[data-showcase-embed]');
+      if (!frame) return;
+      const provider = frame.dataset.provider;
+      const playerMap = provider === 'vimeo' ? vimeoPlayers : youtubePlayers;
+      const existingPlayer = playerMap.get(frame);
+      if (existingPlayer) {
+        if (provider === 'vimeo') {
+          const resume = restart ? existingPlayer.setCurrentTime(0) : Promise.resolve();
+          resume.then(() => existingPlayer.play()).catch(() => {});
+        } else {
+          if (restart) existingPlayer.seekTo(0, true);
+          existingPlayer.playVideo();
+        }
+        return;
+      }
+
+      const url = new URL(frame.dataset.embedBase);
+      if (provider === 'vimeo') {
+        url.searchParams.set('autoplay', '1');
+        url.searchParams.set('muted', '1');
+        url.searchParams.set('controls', '1');
+        url.searchParams.set('playsinline', '1');
+        url.searchParams.set('api', '1');
+        frame.src = url.toString();
+        loadVimeoApi().then(() => {
+          const player = new window.Vimeo.Player(frame);
+          vimeoPlayers.set(frame, player);
+          player.on('ended', advance);
+          player.ready().then(() => {
+            slide.classList.add('is-video-ready');
+            if (!paused) player.play().catch(() => {});
+          }).catch(() => {});
+        }).catch(() => {});
+        return;
+      }
+
+      url.searchParams.set('autoplay', '1');
+      url.searchParams.set('mute', '1');
+      url.searchParams.set('controls', '1');
+      url.searchParams.set('playsinline', '1');
+      url.searchParams.set('enablejsapi', '1');
+      frame.src = url.toString();
+      loadYoutubeApi().then(() => {
+        const player = new window.YT.Player(frame, {
+          events: {
+            onReady: (event) => {
+              slide.classList.add('is-video-ready');
+              if (!paused) event.target.playVideo();
+            },
+            onStateChange: (event) => {
+              if (event.data === window.YT.PlayerState.ENDED) advance();
+            },
+          },
+        });
+        youtubePlayers.set(frame, player);
+      }).catch(() => {});
+    };
+
+    const pauseActiveMedia = () => {
+      const slide = slides[currentIndex];
+      if (!slide) return;
+      slide.querySelector('[data-showcase-video]')?.pause();
+      const frame = slide.querySelector('[data-showcase-embed]');
+      if (!frame) return;
+      const vimeoPlayer = vimeoPlayers.get(frame);
+      if (vimeoPlayer) vimeoPlayer.pause().catch(() => {});
+      const youtubePlayer = youtubePlayers.get(frame);
+      if (youtubePlayer) youtubePlayer.pauseVideo();
+    };
+
+    const preloadNextImage = (index) => {
+      const next = slides[index];
+      const image = next?.querySelector('[data-showcase-image], [data-showcase-poster]');
+      const source = image?.dataset.mediaSrc;
+      if (source) {
+        const preloader = new Image();
+        preloader.decoding = 'async';
+        preloader.src = source;
+      }
+    };
+
+    const clearTimer = () => {
+      if (timer) {
+        window.clearTimeout(timer);
+        timer = null;
+        remaining = Math.max(0, remaining - (performance.now() - timerStartedAt));
+      }
+      if (progress) {
+        progress.style.transition = 'none';
+        progress.style.width = '0%';
+      }
+    };
+
+    const scheduleNext = (duration = imageDuration) => {
+      clearTimer();
+      remaining = duration;
+      timerStartedAt = performance.now();
+      if (progress) {
+        progress.style.transition = 'none';
+        progress.style.width = '0%';
+        window.requestAnimationFrame(() => {
+          progress.style.transition = `width ${duration}ms linear`;
+          progress.style.width = '100%';
+        });
+      }
+      timer = window.setTimeout(advance, duration);
+    };
+
+    const activateCurrentSlide = (restart = false) => {
+      const slide = slides[currentIndex];
+      if (!slide) return;
+      const image = slide.querySelector('[data-showcase-image], [data-showcase-poster]');
+      if (image && !image.hasAttribute('src')) image.src = image.dataset.mediaSrc;
+      preloadNextImage((currentIndex + 1) % slides.length);
+      if (paused) return;
+      const video = slide.querySelector('[data-showcase-video]');
+      if (video) {
+        video.poster = video.dataset.poster;
+        if (restart && video.readyState > 0) video.currentTime = 0;
+        video.onended = advance;
+        video.onerror = advance;
+        video.play().catch(() => {
+          video.controls = true;
+          if (!paused) scheduleNext(imageDuration);
+        });
+      } else if (slide.querySelector('[data-showcase-embed]')) {
+        activateEmbed(slide, restart);
+      } else {
+        scheduleNext(remaining || imageDuration);
+      }
+    };
+
+    const showSlide = (index) => {
+      pauseActiveMedia();
+      clearTimer();
+      currentIndex = (index + slides.length) % slides.length;
+      slides.forEach((slide, slideIndex) => {
+        const active = slideIndex === currentIndex;
+        slide.classList.toggle('is-active', active);
+        slide.setAttribute('aria-hidden', String(!active));
+        slide.inert = !active;
+        if (!active) slide.classList.remove('is-video-ready');
+      });
+      if (currentLabel) currentLabel.textContent = String(currentIndex + 1).padStart(2, '0');
+      remaining = imageDuration;
+      activateCurrentSlide(true);
+    };
+
+    function advance() {
+      if (!paused && !document.hidden) showSlide((currentIndex + 1) % slides.length);
+    }
+
+    const updateToggle = () => {
+      if (!toggle) return;
+      toggle.textContent = paused ? 'Lire' : 'Pause';
+      toggle.setAttribute('aria-label', paused ? 'Lancer la vitrine automatique' : 'Mettre la vitrine en pause');
+    };
+
+    if (toggle) {
+      updateToggle();
+      toggle.addEventListener('click', () => {
+        paused = !paused;
+        updateToggle();
+        if (paused) {
+          clearTimer();
+          pauseActiveMedia();
+        } else {
+          activateCurrentSlide();
+        }
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        clearTimer();
+        pauseActiveMedia();
+      } else if (!paused) {
+        activateCurrentSlide();
+      }
     });
+
+    showSlide(0);
   }
 
   const particleCanvas = document.querySelector('.footer-particles');

@@ -1,7 +1,8 @@
 from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils import timezone
-from urllib.parse import urlsplit
+import re
+from urllib.parse import parse_qs, urlsplit
 
 from apps.core.models import unique_slug
 
@@ -93,3 +94,33 @@ class Project(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def video_embed_url(self):
+        """Return a provider embed URL for the validated YouTube/Vimeo link."""
+        if not self.video_url:
+            return ""
+        parsed = urlsplit(self.video_url)
+        host = (parsed.hostname or "").lower().removeprefix("www.")
+        parts = [part for part in parsed.path.split("/") if part]
+        if host == "youtu.be":
+            video_id = parts[0] if parts else ""
+        elif host == "youtube.com" or host.endswith(".youtube.com"):
+            video_id = parse_qs(parsed.query).get("v", [""])[0]
+            if not video_id and len(parts) > 1 and parts[0] in {"embed", "shorts", "live"}:
+                video_id = parts[1]
+            elif not video_id and parts and parts[0] in {"embed", "shorts", "live"}:
+                video_id = parts[0]
+            if re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id or ""):
+                return f"https://www.youtube-nocookie.com/embed/{video_id}"
+            return ""
+        elif host == "vimeo.com" or host.endswith(".vimeo.com"):
+            video_id = next((part for part in reversed(parts) if part.isdigit()), "")
+            if video_id:
+                return f"https://player.vimeo.com/video/{video_id}"
+            return ""
+        else:
+            return ""
+        if re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id or ""):
+            return f"https://www.youtube-nocookie.com/embed/{video_id}"
+        return ""

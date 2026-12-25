@@ -1,45 +1,45 @@
 <aside class="hero-showcase" aria-label="Vitrine des réalisations NIVOX">
   <div class="iphone-device">
-    <div class="iphone-screen">
+    <div class="iphone-screen" data-showcase-screen>
       <span class="iphone-island" aria-hidden="true"></span>
       <header class="showcase-header">
         <span class="showcase-overline">Portfolio NIVOX</span>
-        <h2>Nos réalisations</h2>
-        <p>Des idées devenues concrètes.</p>
+        <div class="showcase-heading-line">
+          <h2>Nos réalisations</h2>
+          {% if hero_projects %}<span class="showcase-count" aria-live="polite"><span data-showcase-current>01</span><span aria-hidden="true"> / </span><span data-showcase-total>{{ hero_projects|length|stringformat:"02d" }}</span></span>{% endif %}
+        </div>
       </header>
       {% if hero_projects %}
-        <div class="showcase-filters" role="group" aria-label="Filtrer les réalisations">
-          <button type="button" class="is-active" data-project-filter="all" aria-pressed="true">Tous</button>
-          <button type="button" data-project-filter="image" aria-pressed="false">Affiches</button>
-          <button type="button" data-project-filter="video" aria-pressed="false">Vidéos</button>
+        <div class="showcase-gallery" data-project-gallery aria-label="Présentation automatique des réalisations">
+          {% for project in hero_projects %}
+            <article class="showcase-slide{% if forloop.first %} is-active{% endif %}" data-showcase-slide data-project-type="{{ project.media_type }}" aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+              {% if project.media_type == "video" and project.video_file %}
+                <video class="showcase-media" data-showcase-video data-poster="{{ project.cover.url }}" preload="none" muted playsinline controls>
+                  <source src="{{ project.video_file.url }}">
+                </video>
+              {% elif project.media_type == "video" and project.video_embed_url %}
+                <img class="showcase-media showcase-media-poster" data-showcase-poster data-media-src="{{ project.cover.url }}" alt="{{ project.cover_alt }}" loading="lazy" decoding="async">
+                <iframe class="showcase-media showcase-embed" data-showcase-embed data-provider="{% if 'vimeo.com' in project.video_url %}vimeo{% else %}youtube{% endif %}" data-embed-base="{{ project.video_embed_url }}" title="Vidéo : {{ project.title }}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen tabindex="-1"></iframe>
+              {% elif project.media_type == "video" %}
+                <img class="showcase-media showcase-media-poster" data-showcase-image data-media-src="{{ project.cover.url }}" alt="{{ project.cover_alt }}" loading="lazy" decoding="async">
+              {% else %}
+                <img class="showcase-media" data-showcase-image{% if forloop.first %} src="{{ project.cover.url }}" fetchpriority="high"{% else %} data-media-src="{{ project.cover.url }}" loading="lazy"{% endif %} alt="{{ project.cover_alt }}" decoding="async">
+              {% endif %}
+              <div class="showcase-slide-caption"><span>{{ project.get_media_type_display }}</span><strong>{{ project.title }}</strong></div>
+            </article>
+          {% endfor %}
+        </div>
+        <div class="showcase-controls">
+          <div class="showcase-progress" aria-hidden="true"><span data-showcase-progress></span></div>
+          <button class="showcase-toggle" type="button" data-showcase-toggle aria-label="Mettre la vitrine en pause"><i data-lucide="pause" aria-hidden="true"></i><span data-showcase-toggle-label>Pause</span></button>
+        </div>
+      {% else %}
+        <div class="showcase-empty">
+          <span class="showcase-empty-icon"><i data-lucide="sparkles" aria-hidden="true"></i></span>
+          <strong>La vitrine se prépare.</strong>
+          <p>Les prochaines créations NIVOX apparaîtront ici.</p>
         </div>
       {% endif %}
-      <div class="showcase-gallery" data-project-gallery tabindex="0" aria-label="Galerie des réalisations">
-        {% for project in hero_projects %}
-          <article class="showcase-card" data-showcase-card data-project-type="{{ project.media_type }}">
-            <div class="showcase-card-visual">
-              <img src="{{ project.cover.url }}" alt="{{ project.cover_alt }}" loading="lazy" decoding="async">
-              {% if project.media_type == "video" %}
-                <a class="showcase-play" href="{% if project.video_file %}{{ project.video_file.url }}{% else %}{{ project.video_url }}{% endif %}" target="_blank" rel="noopener noreferrer" aria-label="Lire la vidéo : {{ project.title }}">
-                  <i data-lucide="play" aria-hidden="true"></i>
-                </a>
-              {% endif %}
-              <span class="showcase-kind"><i data-lucide="{% if project.media_type == 'video' %}video{% else %}image{% endif %}" aria-hidden="true"></i>{{ project.get_media_type_display }}</span>
-            </div>
-            <div class="showcase-card-copy">
-              <span>{{ project.get_category_display }}</span>
-              <h3>{{ project.title }}</h3>
-            </div>
-          </article>
-        {% empty %}
-          <div class="showcase-empty">
-            <span class="showcase-empty-icon"><i data-lucide="sparkles" aria-hidden="true"></i></span>
-            <strong>La vitrine se prépare.</strong>
-            <p>Les prochaines créations NIVOX apparaîtront ici.</p>
-          </div>
-        {% endfor %}
-        {% if hero_projects %}<p class="showcase-no-results" data-showcase-no-results hidden>Aucun contenu dans ce filtre pour le moment.</p>{% endif %}
-      </div>
       <div class="showcase-home-indicator" aria-hidden="true"><span></span></div>
     </div>
   </div>

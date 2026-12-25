@@ -1,6 +1,7 @@
 from apps.actualites.models import Article
 from apps.contacts.forms import ContactForm
 from apps.portfolio.models import Project
+from django.db.models import Case, IntegerField, Value, When
 from django.utils import timezone
 
 
@@ -52,7 +53,16 @@ def homepage_context(contact_form=None):
     return {
         "services": SERVICES,
         "projects": published_projects[:3],
-        "hero_projects": published_projects.order_by("display_order", "-published_at", "-pk")[:8],
+        "hero_projects": published_projects.order_by(
+            Case(
+                When(media_type=Project.MediaType.IMAGE, then=Value(0)),
+                default=Value(1),
+                output_field=IntegerField(),
+            ),
+            "display_order",
+            "-published_at",
+            "-pk",
+        ),
         "articles": Article.objects.filter(is_published=True, published_at__lte=timezone.now())[:3],
         "contact_form": contact_form or ContactForm(),
     }
