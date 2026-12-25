@@ -56,7 +56,7 @@
             <div class="collection-empty news-empty"><span class="collection-empty-index">NIVOX / JOURNAL</span><i data-lucide="newspaper" aria-hidden="true"></i><h3>Le journal NIVOX se prépare.</h3><p>Nos premières actualités et ressources seront bientôt publiées ici.</p><a class="text-link" href="{% url 'pages:accueil' %}#contact">Une question ? Écrivez-nous <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
           {% endif %}
         {% endif %}
-        {% if is_paginated %}<nav class="public-pagination news-pagination" aria-label="Pagination des actualités">{% if page_obj.has_previous %}<a href="?{% if search_query %}q={{ search_query|urlencode }}&amp;{% endif %}{% if current_category %}category={{ current_category|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Précédent</a>{% endif %}<span>Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?{% if search_query %}q={{ search_query|urlencode }}&amp;{% endif %}{% if current_category %}category={{ current_category|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Suivant</a>{% endif %}</nav>{% endif %}
+        {% include "partials/public_pagination.html" %}
       </div>
     </section>
   </main>

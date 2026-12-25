@@ -1,0 +1,28 @@
+{% if result_count %}
+  <div class="content-pagination">
+    <p class="content-pagination-summary">Affichage de {{ range_start }} à {{ range_end }} sur {{ result_count }} {{ item_label }}</p>
+    {% if is_paginated %}<nav class="content-pagination-nav" aria-label="Pagination {{ item_label }}">
+      {% if page_obj.has_previous %}
+        <a class="content-pagination-prev" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" rel="prev"><i data-lucide="arrow-left" aria-hidden="true"></i><span>Précédent</span></a>
+      {% else %}
+        <span class="content-pagination-prev is-disabled" aria-disabled="true"><i data-lucide="arrow-left" aria-hidden="true"></i><span>Précédent</span></span>
+      {% endif %}
+      <div class="content-pagination-pages">
+        {% for number in pagination_items %}
+          {% if number == pagination_ellipsis %}
+            <span class="content-pagination-ellipsis" aria-hidden="true">{{ number }}</span>
+          {% elif number == page_obj.number %}
+            <span class="content-pagination-page is-current" aria-current="page">{{ number }}</span>
+          {% else %}
+            <a class="content-pagination-page" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ number }}" aria-label="Page {{ number }}">{{ number }}</a>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% if page_obj.has_next %}
+        <a class="content-pagination-next" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}" rel="next"><span>Suivant</span><i data-lucide="arrow-right" aria-hidden="true"></i></a>
+      {% else %}
+        <span class="content-pagination-next is-disabled" aria-disabled="true"><span>Suivant</span><i data-lucide="arrow-right" aria-hidden="true"></i></span>
+      {% endif %}
+    </nav>{% endif %}
+  </div>
+{% endif %}

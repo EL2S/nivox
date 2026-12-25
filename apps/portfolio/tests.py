@@ -104,6 +104,82 @@ class PublicProjectTests(TestCase):
             )
             self.assertEqual(response.status_code, 404)
 
+    def test_combined_search_category_and_format_filters_return_real_matches(self):
+        now = timezone.now()
+        target = self.create_project(
+            "Campagne sécurité", category=Project.Category.INFRASTRUCTURE,
+            media_type=Project.MediaType.VIDEO,
+            video_url="https://youtu.be/12345678901", video_file="",
+            is_published=True, published_at=now,
+        )
+        self.create_project(
+            "Campagne sécurité affiche", category=Project.Category.INFRASTRUCTURE,
+            is_published=True, published_at=now,
+        )
+        self.create_project(
+            "Vidéo autre catégorie", category=Project.Category.WEB,
+            media_type=Project.MediaType.VIDEO,
+            video_url="https://youtu.be/12345678901", video_file="",
+            is_published=True, published_at=now,
+        )
+
+        response = self.client.get(reverse("portfolio:liste"), {
+            "q": "sécurité", "category": Project.Category.INFRASTRUCTURE,
+            "media_type": Project.MediaType.VIDEO,
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["result_count"], 1)
+        self.assertEqual(list(response.context["projects"]), [target])
+        self.assertContains(response, target.title)
+        self.assertNotContains(response, "Campagne sécurité affiche")
+
+    def test_project_pagination_ranges_and_invalid_page_fallback(self):
+        now = timezone.now()
+        for index in range(30):
+            Project.objects.create(
+                title=f"Dataset-30 projet {index:02d}",
+                excerpt="Projet de test.", description="Contenu de test.",
+                cover="cover.png", cover_alt="Visuel", category=Project.Category.WEB,
+                media_type=Project.MediaType.IMAGE, display_order=index,
+                is_published=True, published_at=now,
+            )
+
+        first_page = self.client.get(reverse("portfolio:liste"), {"q": "Dataset-30"})
+        third_page = self.client.get(
+            reverse("portfolio:liste"), {"q": "Dataset-30", "page": "3"}
+        )
+        invalid_page = self.client.get(
+            reverse("portfolio:liste"), {"q": "Dataset-30", "page": "999"}
+        )
+
+        self.assertEqual(first_page.context["result_count"], 30)
+        self.assertEqual(first_page.context["range_start"], 1)
+        self.assertEqual(first_page.context["range_end"], 9)
+        self.assertEqual(third_page.context["range_start"], 19)
+        self.assertEqual(third_page.context["range_end"], 27)
+        self.assertEqual(invalid_page.context["page_obj"].number, 4)
+        self.assertContains(first_page, "q=Dataset-30&amp;page=2")
+
+    def test_project_pagination_scales_for_small_and_large_collections(self):
+        now = timezone.now()
+        for volume in (3, 9, 30, 101):
+            for index in range(volume):
+                Project.objects.create(
+                    title=f"Volume-{volume} projet {index:03d}",
+                    excerpt="Projet de test.", description="Contenu de test.",
+                    cover="cover.png", cover_alt="Visuel", category=Project.Category.WEB,
+                    media_type=Project.MediaType.IMAGE, display_order=index,
+                    is_published=True, published_at=now,
+                )
+            response = self.client.get(
+                reverse("portfolio:liste"), {"q": f"Volume-{volume}"}
+            )
+            with self.subTest(volume=volume):
+                self.assertEqual(response.context["result_count"], volume)
+                self.assertEqual(response.context["page_obj"].paginator.num_pages, (volume + 8) // 9)
+                self.assertEqual(len(response.context["projects"]), min(volume, 9))
+
 
 class ProjectLikeTests(TestCase):
     def make_cover(self):

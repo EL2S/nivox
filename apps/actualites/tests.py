@@ -106,6 +106,57 @@ class PublicArticleTests(TestCase):
         self.assertContains(response, related.title)
         self.assertNotContains(response, "Autre rubrique")
 
+    def test_news_use_six_items_per_server_page_and_keep_filters_in_page_links(self):
+        for index in range(13):
+            self.create_article(
+                f"Edition-13 article {index:02d}",
+                category=Article.Category.ADVICE,
+            )
+
+        first_page = self.client.get(reverse("actualites:liste"), {
+            "q": "Edition-13", "category": Article.Category.ADVICE,
+        })
+        second_page = self.client.get(reverse("actualites:liste"), {
+            "q": "Edition-13", "category": Article.Category.ADVICE, "page": "2",
+        })
+
+        self.assertEqual(first_page.context["result_count"], 13)
+        self.assertEqual(len(first_page.context["articles"]), 6)
+        self.assertEqual(first_page.context["range_start"], 1)
+        self.assertEqual(first_page.context["range_end"], 6)
+        self.assertContains(first_page, "q=Edition-13&amp;category=advice&amp;page=2")
+        self.assertEqual(second_page.context["range_start"], 7)
+        self.assertEqual(second_page.context["range_end"], 12)
+
+    def test_news_invalid_page_number_falls_back_to_last_valid_page(self):
+        for index in range(14):
+            self.create_article(f"Volume-14 article {index:02d}")
+
+        response = self.client.get(reverse("actualites:liste"), {
+            "q": "Volume-14", "page": "999",
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["page_obj"].number, 3)
+        self.assertEqual(response.context["range_start"], 13)
+        self.assertEqual(response.context["range_end"], 14)
+
+    def test_news_pagination_scales_for_small_and_large_collections(self):
+        for volume in (3, 9, 30, 101):
+            for index in range(volume):
+                self.create_article(f"Volume-{volume} article {index:03d}")
+            response = self.client.get(
+                reverse("actualites:liste"), {"q": f"Volume-{volume}"}
+            )
+            with self.subTest(volume=volume):
+                self.assertEqual(response.context["result_count"], volume)
+                self.assertEqual(response.context["page_obj"].paginator.num_pages, (volume + 5) // 6)
+                self.assertLessEqual(
+                    len(response.context["articles"])
+                    + int(response.context["featured_article"] is not None),
+                    6,
+                )
+
     def test_unpublished_article_detail_returns_not_found(self):
         article = Article.objects.create(
             title="Brouillon", excerpt="Pas public.", body="Contenu interne."

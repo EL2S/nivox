@@ -2,6 +2,8 @@ from django.db import models
 from django.utils import timezone
 from django.views.generic import DetailView, ListView
 
+from apps.core.pagination import ResilientPaginationMixin, pagination_context
+
 from .models import Article
 
 
@@ -9,10 +11,10 @@ def published_articles():
     return Article.objects.filter(is_published=True, published_at__lte=timezone.now())
 
 
-class ArticleListView(ListView):
+class ArticleListView(ResilientPaginationMixin, ListView):
     template_name = "actualites/liste.html"
     context_object_name = "articles"
-    paginate_by = 9
+    paginate_by = 6
 
     def get_queryset(self):
         queryset = published_articles()
@@ -29,25 +31,34 @@ class ArticleListView(ListView):
             )
         if self.category_filter:
             queryset = queryset.filter(category=self.category_filter)
-        self.featured_article = queryset.filter(is_featured=True).first()
-        if self.featured_article:
-            queryset = queryset.exclude(pk=self.featured_article.pk)
         return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        featured_article = getattr(self, "featured_article", None)
         page_obj = context.get("page_obj")
+        page_articles = list(context.get("articles", []))
+        featured_article = (
+            next((article for article in page_articles if article.is_featured), None)
+            if not page_obj or page_obj.number == 1 else None
+        )
         context.update({
-            "featured_article": featured_article if not page_obj or page_obj.number == 1 else None,
+            "featured_article": featured_article,
+            "articles": [article for article in page_articles if article != featured_article],
             "category_choices": Article.Category.choices,
             "current_category": getattr(self, "category_filter", ""),
             "search_query": getattr(self, "search_query", ""),
+            "result_count": context["paginator"].count if context.get("paginator") else len(page_articles),
         })
-        context["result_count"] = (
-            context["paginator"].count + bool(featured_article)
-            if context.get("paginator") else int(bool(context["featured_article"]))
-        )
+        if page_obj:
+            context.update(pagination_context(
+                self.request,
+                page_obj,
+                "articles",
+                {
+                    "q": getattr(self, "search_query", ""),
+                    "category": getattr(self, "category_filter", ""),
+                },
+            ))
         return context
 
 
