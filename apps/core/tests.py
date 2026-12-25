@@ -96,6 +96,24 @@ class PanelRoleAndSettingsTests(TestCase):
         self.assertRedirects(response, reverse("core:panel_dashboard"), fetch_redirect_response=False)
         dashboard = self.client.get(reverse("core:panel_dashboard"))
         self.assertEqual(dashboard.status_code, 200)
+        self.assertContains(dashboard, 'class="panel-sidebar"')
+        self.assertContains(dashboard, 'class="panel-sidebar-toggle"')
+
+    def test_shared_sidebar_has_ordered_links_and_header_has_no_navigation(self):
+        self.client.force_login(self.superadmin)
+        response = self.client.get(reverse("core:panel_dashboard"))
+        html = response.content.decode()
+        sidebar = html.split('<nav class="panel-cms-nav"', 1)[1].split("</nav>", 1)[0]
+        labels = [
+            "Tableau de bord", "Réalisations", "Actualités", "Demandes", "Newsletter",
+            "Réseau", "Demandes réseau", "Utilisateurs", "Paramètres", "Historique",
+        ]
+        positions = [sidebar.index(label) for label in labels]
+        self.assertEqual(positions, sorted(positions))
+        topbar = html.split('<header class="panel-topbar">', 1)[1].split("</header>", 1)[0]
+        self.assertNotIn("panel-cms-nav", topbar)
+        self.assertIn('aria-current="page"', sidebar)
+        self.assertContains(response, 'data-panel-menu-toggle')
 
     def test_staff_without_role_cannot_manage_content(self):
         unassigned = self.User.objects.create_user("unassigned", password="Strong-Pass-937!", is_staff=True)

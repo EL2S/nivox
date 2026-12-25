@@ -254,3 +254,76 @@ a.panel-stat-card:hover{transform:translateY(-2px);border-color:#b8d2f0}
 @media(max-width:760px){.panel-contact-stats{grid-template-columns:1fr}.panel-contact-detail-layout{grid-template-columns:1fr}.panel-cms-heading>.panel-submit{align-self:flex-start}.panel-contact-message{padding:20px 17px}.panel-contact-table{min-width:760px}}
 @media(max-width:760px){.network-company-admin-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.network-company-admin-summary form{grid-column:1/-1}.network-panel-resource{padding:14px}.network-panel-resource-heading{align-items:flex-start;flex-direction:column}.network-inquiry-detail-layout{grid-template-columns:1fr}.network-reply-button{align-self:flex-start}.network-inquiry-history{padding:16px}}
 @media(max-width:640px){.network-admin-form-grid{grid-template-columns:1fr}.network-admin-form-grid .is-wide{grid-column:auto}.network-panel-form fieldset{padding:14px}}
+
+/* Navigation latérale partagée du panel NIVOX */
+.panel-dashboard-page{min-height:100svh;background:#f4f7fb}
+.panel-skip-link{position:fixed;z-index:100;top:12px;left:12px;transform:translateY(-160%);padding:11px 14px;border-radius:5px;background:#fff;color:var(--panel-blue);box-shadow:0 5px 18px rgba(16,29,48,.14);font-size:12px;font-weight:700}
+.panel-skip-link:focus{transform:translateY(0)}
+.panel-sidebar{position:fixed;z-index:40;inset:0 auto 0 0;display:flex;width:252px;flex-direction:column;padding:21px 15px 16px;border-right:1px solid #e8edf3;background:#fff;box-shadow:2px 0 16px rgba(16,29,48,.025)}
+.panel-sidebar-brand{display:flex;min-height:67px;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:1px 11px 16px;border-bottom:1px solid #edf1f5}
+.panel-sidebar-brand img{display:block;width:105px;height:39px;object-fit:contain;object-position:left center}
+.panel-sidebar-brand>span{color:#8190a2;font-size:8px;font-weight:700;letter-spacing:.15em}
+.panel-cms-nav{display:grid;align-content:start;gap:4px;width:100%;margin:20px 0 0;padding:0;overflow-y:auto}
+.panel-cms-nav>a{display:flex;min-height:42px;align-items:center;gap:12px;padding:0 12px;border:1px solid transparent;border-radius:6px;color:#506178;font-size:12px;font-weight:550;line-height:1.2;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.panel-cms-nav>a:hover{background:#f5f8fc;color:var(--panel-blue)}
+.panel-cms-nav>a.is-current{border-color:#e5effd;background:#edf5ff;color:#1769d2;font-weight:700}
+.panel-cms-nav .lucide{width:17px;height:17px;flex:0 0 auto;stroke-width:1.7}
+.panel-sidebar-foot{display:flex;align-items:center;gap:8px;margin:auto 8px 0;padding:15px 4px 1px;border-top:1px solid #edf1f5;color:#8b98a8;font-size:9px;letter-spacing:.02em}
+.panel-sidebar-foot>span{width:6px;height:6px;border-radius:50%;background:#40a77a;box-shadow:0 0 0 3px #eaf7f0}
+.panel-workspace{min-height:100svh;margin-left:252px}
+.panel-topbar{position:sticky;z-index:30;top:0;display:flex;min-height:67px;height:67px;align-items:center;justify-content:space-between;gap:20px;padding:0 clamp(22px,3.4vw,48px);border:0;border-bottom:1px solid #e8edf3;background:rgba(255,255,255,.96);box-shadow:0 3px 12px rgba(16,29,48,.025);backdrop-filter:blur(12px)}
+.panel-topbar-left{display:flex;align-items:center;gap:11px}
+.panel-topbar-label{color:#8592a2;font-size:10px;font-weight:700;letter-spacing:.105em;text-transform:uppercase}
+.panel-sidebar-toggle{display:none;width:38px;height:38px;align-items:center;justify-content:center;border:1px solid #e2e9f0;border-radius:6px;background:#fff;color:#344a63;cursor:pointer}
+.panel-sidebar-toggle .lucide{width:18px;height:18px}
+.panel-user{display:flex;align-items:center;gap:10px;margin:0;color:#34445a;font-size:12px;font-weight:650}
+.panel-user-icon{display:grid;width:34px;height:34px;flex:0 0 auto;place-items:center;border:1px solid #e3edf9;border-radius:50%;background:#f0f6ff;color:var(--panel-blue)}
+.panel-user-icon .lucide{width:17px;height:17px}
+.panel-user-name{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panel-user form{margin:0 0 0 10px}
+.panel-user form button{display:flex;min-height:36px;align-items:center;gap:8px;padding:0 12px;border:1px solid #dfe6ee;border-radius:5px;background:#fff;color:#50637a;font:600 11px var(--panel-body);cursor:pointer;transition:border-color .18s,color .18s,background .18s}
+.panel-user form button:hover{border-color:#c5d9f1;background:#f9fbff;color:var(--panel-blue)}
+.panel-user form .lucide{width:15px;height:15px}
+.panel-cms-main{width:100%;max-width:none;margin:0;padding:30px clamp(22px,3.4vw,48px) 70px}
+.panel-cms-back{margin:0 0 21px}
+.panel-cms-main>.panel-dashboard-main{width:100%;margin:0;padding:8px 0 20px}
+.panel-sidebar-overlay{display:none}
+
+@media(max-width:1080px) and (min-width:761px){
+  .panel-sidebar{width:220px;padding-inline:12px}
+  .panel-workspace{margin-left:220px}
+  .panel-topbar{padding-inline:25px}
+  .panel-cms-main{padding-inline:25px}
+  .panel-cms-nav>a{gap:10px;padding-inline:10px;font-size:11px}
+}
+@media(max-width:760px){
+  .panel-sidebar{z-index:60;width:min(84vw,294px);padding:17px 14px 14px;box-shadow:14px 0 40px rgba(16,29,48,.16);transform:translateX(-105%);transition:transform .24s cubic-bezier(.2,.75,.25,1);will-change:transform}
+  .panel-sidebar.is-open{transform:translateX(0)}
+  .panel-sidebar[aria-hidden="true"]{visibility:hidden}
+  .panel-sidebar[aria-hidden="false"]{visibility:visible}
+  .panel-sidebar-overlay{position:fixed;z-index:50;inset:0;display:block;visibility:hidden;border:0;background:rgba(8,20,35,.46);opacity:0;pointer-events:none;transition:opacity .2s ease,visibility .2s ease}
+  .panel-sidebar-overlay.is-visible{visibility:visible;opacity:1;pointer-events:auto}
+  .panel-workspace{margin-left:0}
+  .panel-topbar{height:62px;min-height:62px;padding:0 15px}
+  .panel-topbar-left{gap:10px}
+  .panel-sidebar-toggle{display:inline-flex}
+  .panel-topbar-label{font-size:9px}
+  .panel-user{gap:8px;font-size:11px}
+  .panel-user-icon{display:grid;width:31px;height:31px}
+  .panel-user form{margin-left:3px}
+  .panel-user form button{min-height:34px;padding-inline:9px}
+  .panel-cms-main{padding:22px 16px 54px}
+  .panel-cms-main>.panel-dashboard-main{padding-top:7px}
+  body.panel-menu-open{overflow:hidden}
+}
+@media(max-width:420px){
+  .panel-topbar{gap:5px;padding-inline:10px}
+  .panel-topbar-label{display:none}
+  .panel-user-name{max-width:112px;font-size:10px}
+  .panel-user{gap:6px}
+  .panel-user-icon{width:29px;height:29px}
+  .panel-user form button{width:35px;justify-content:center;padding:0;font-size:0}
+  .panel-user form button .lucide{width:16px;height:16px}
+  .panel-cms-main{padding-inline:12px}
+}
+@media(prefers-reduced-motion:reduce){.panel-sidebar,.panel-sidebar-overlay{transition:none}}
