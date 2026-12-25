@@ -61,12 +61,35 @@
     const next = screen.querySelector('[data-showcase-next]');
     const youtubePlayers = new WeakMap();
     const vimeoPlayers = new WeakMap();
-    const imageDuration = 5200;
-    let currentIndex = 0;
-    let paused = reduceMotion;
+    const STILL_DURATION = 7000;
+    const TRANSITIONS = ['cinematic', 'slide', 'zoom', 'mask', 'blur'];
+    const transitionOptions = window.matchMedia?.('(max-width: 600px)').matches
+      ? ['cinematic', 'slide', 'zoom']
+      : TRANSITIONS;
+    const transitionClasses = TRANSITIONS.flatMap((name) => [`enter-${name}-forward`, `enter-${name}-backward`, `leave-${name}-forward`, `leave-${name}-backward`]);
+    const shuffledOrder = (avoidFirst = null) => {
+      const result = slides.map((_, index) => index);
+      for (let index = result.length - 1; index > 0; index -= 1) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [result[index], result[randomIndex]] = [result[randomIndex], result[index]];
+      }
+      if (result.length > 1 && result[0] === avoidFirst) {
+        const swapIndex = 1 + Math.floor(Math.random() * (result.length - 1));
+        [result[0], result[swapIndex]] = [result[swapIndex], result[0]];
+      }
+      return result;
+    };
+    let order = shuffledOrder();
+    let cursor = 0;
+    let currentIndex = order[0] ?? 0;
+    let hasDisplayedSlide = false;
+    let paused = false;
     let timer = null;
     let timerStartedAt = 0;
-    let remaining = imageDuration;
+    let remaining = STILL_DURATION;
+    let progressFrame = null;
+    let activationToken = 0;
+    let lastTransition = null;
     let youtubeApiPromise;
     let vimeoApiPromise;
     let videoPoll = null;
@@ -116,6 +139,20 @@
       videoPoll = null;
     };
 
+    const isCurrentSlide = (slide) => slides[currentIndex] === slide;
+
+    const clearProgressFrame = () => {
+      if (progressFrame !== null) window.cancelAnimationFrame(progressFrame);
+      progressFrame = null;
+    };
+
+    const setSegmentProgress = (index, progress) => {
+      const fill = segments[index]?.querySelector('span');
+      if (fill) fill.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
+    };
+
+    const clearSegmentProgress = () => segments.forEach((_, index) => setSegmentProgress(index, 0));
+
     const setVideoProgress = (currentTime, duration) => {
       if (!videoProgress || !videoProgressFill) return;
       const percent = Number.isFinite(duration) && duration > 0
@@ -135,11 +172,65 @@
     };
 
     const updateSlideSelection = () => {
-      if (currentLabel) currentLabel.textContent = String(currentIndex + 1).padStart(2, '0');
+      if (currentLabel) currentLabel.textContent = String(cursor + 1).padStart(2, '0');
       segments.forEach((segment, segmentIndex) => {
         if (segmentIndex === currentIndex) segment.setAttribute('aria-current', 'step');
         else segment.removeAttribute('aria-current');
       });
+    };
+
+    const chooseTransition = () => {
+      const available = transitionOptions.filter((transition) => transition !== lastTransition);
+      const picked = available[Math.floor(Math.random() * available.length)] || transitionOptions[0];
+      lastTransition = picked;
+      return picked;
+    };
+
+    const clearTransitionClasses = (slide) => {
+      if (!slide) return;
+      slide.classList.remove('is-leaving', ...transitionClasses);
+    };
+
+    const animateTransition = (outgoing, incoming, direction) => {
+      if (!outgoing || outgoing === incoming) return;
+      const transition = reduceMotion ? 'cinematic' : chooseTransition();
+      clearTransitionClasses(outgoing);
+      clearTransitionClasses(incoming);
+      outgoing.classList.add('is-leaving', `leave-${transition}-${direction}`);
+      incoming.classList.add(`enter-${transition}-${direction}`);
+      window.setTimeout(() => {
+        clearTransitionClasses(outgoing);
+        clearTransitionClasses(incoming);
+      }, reduceMotion ? 180 : 760);
+    };
+
+    const clearTimer = () => {
+      clearProgressFrame();
+      if (timer !== null) {
+        remaining = Math.max(0, remaining - (performance.now() - timerStartedAt));
+        window.clearTimeout(timer);
+        timer = null;
+      }
+      setSegmentProgress(currentIndex, (STILL_DURATION - remaining) / STILL_DURATION);
+    };
+
+    const scheduleStill = (duration = remaining) => {
+      clearTimer();
+      if (paused || document.hidden || !slides.length) return;
+      remaining = Math.max(0, duration);
+      timerStartedAt = performance.now();
+      timer = window.setTimeout(advance, remaining);
+      const elapsedBeforeResume = STILL_DURATION - remaining;
+      const paintProgress = (now) => {
+        if (timer === null || paused || document.hidden) {
+          progressFrame = null;
+          return;
+        }
+        const elapsed = elapsedBeforeResume + now - timerStartedAt;
+        setSegmentProgress(currentIndex, elapsed / STILL_DURATION);
+        progressFrame = window.requestAnimationFrame(paintProgress);
+      };
+      progressFrame = window.requestAnimationFrame(paintProgress);
     };
 
     const activateEmbed = (slide, restart = false) => {
@@ -151,18 +242,23 @@
       if (existingPlayer) {
         if (provider === 'vimeo') {
           const resume = restart ? existingPlayer.setCurrentTime(0) : Promise.resolve();
-          resume.then(() => existingPlayer.play()).catch(() => {});
+          resume.then(() => {
+            if (!paused && !document.hidden && isCurrentSlide(slide)) return existingPlayer.play();
+            return undefined;
+          }).catch(() => {});
         } else {
           if (restart) existingPlayer.seekTo(0, true);
-          existingPlayer.playVideo();
-          pollYoutubeProgress(existingPlayer);
+          if (!paused && !document.hidden && isCurrentSlide(slide)) {
+            existingPlayer.playVideo();
+            pollYoutubeProgress(existingPlayer);
+          }
         }
         return;
       }
 
       const url = new URL(frame.dataset.embedBase);
       if (provider === 'vimeo') {
-        url.searchParams.set('autoplay', '1');
+        url.searchParams.set('autoplay', '0');
         url.searchParams.set('muted', '1');
         url.searchParams.set('controls', '0');
         url.searchParams.set('playsinline', '1');
@@ -171,17 +267,18 @@
         loadVimeoApi().then(() => {
           const player = new window.Vimeo.Player(frame);
           vimeoPlayers.set(frame, player);
-          player.on('ended', advance);
+          player.on('ended', () => { if (isCurrentSlide(slide)) advance(); });
           player.on('timeupdate', (event) => setVideoProgress(event.seconds, event.duration));
           player.ready().then(() => {
+            if (!isCurrentSlide(slide)) return;
             slide.classList.add('is-video-ready');
-            if (!paused) player.play().catch(() => {});
+            if (!paused && !document.hidden) player.play().catch(() => {});
           }).catch(() => {});
         }).catch(() => {});
         return;
       }
 
-      url.searchParams.set('autoplay', '1');
+      url.searchParams.set('autoplay', '0');
       url.searchParams.set('mute', '1');
       url.searchParams.set('controls', '0');
       url.searchParams.set('playsinline', '1');
@@ -191,14 +288,20 @@
         const player = new window.YT.Player(frame, {
           events: {
             onReady: (event) => {
+              if (!isCurrentSlide(slide)) {
+                event.target.pauseVideo();
+                return;
+              }
               slide.classList.add('is-video-ready');
-              if (!paused) {
+              if (!paused && !document.hidden) {
                 event.target.playVideo();
                 pollYoutubeProgress(event.target);
+              } else {
+                event.target.pauseVideo();
               }
             },
             onStateChange: (event) => {
-              if (event.data === window.YT.PlayerState.ENDED) advance();
+              if (event.data === window.YT.PlayerState.ENDED && isCurrentSlide(slide)) advance();
             },
           },
         });
@@ -230,55 +333,55 @@
       }
     };
 
-    const clearTimer = () => {
-      if (timer) {
-        window.clearTimeout(timer);
-        timer = null;
-        remaining = Math.max(0, remaining - (performance.now() - timerStartedAt));
-      }
-    };
-
-    const scheduleNext = (duration = imageDuration) => {
-      clearTimer();
-      remaining = duration;
-      timerStartedAt = performance.now();
-      timer = window.setTimeout(advance, duration);
-    };
-
     const activateCurrentSlide = (restart = false) => {
       const slide = slides[currentIndex];
       if (!slide) return;
+      const token = ++activationToken;
       const background = slide.dataset.showcaseBackground;
       if (background && !slide.style.getPropertyValue('--showcase-bg')) {
         slide.style.setProperty('--showcase-bg', `url("${background}")`);
       }
       const image = slide.querySelector('[data-showcase-image], [data-showcase-poster]');
       if (image && !image.hasAttribute('src')) image.src = image.dataset.mediaSrc;
-      preloadNextImage((currentIndex + 1) % slides.length);
-      if (paused) return;
+      preloadNextImage(order[(cursor + 1) % order.length]);
+      if (paused || document.hidden) return;
       const video = slide.querySelector('[data-showcase-video]');
       if (video) {
         video.poster = video.dataset.poster;
         if (restart && video.readyState > 0) video.currentTime = 0;
         if (restart) setVideoProgress(0, video.duration);
-        video.onended = advance;
-        video.onerror = advance;
+        video.onended = () => { if (isCurrentSlide(slide)) advance(); };
+        video.onerror = () => { if (isCurrentSlide(slide)) advance(); };
         video.ontimeupdate = () => setVideoProgress(video.currentTime, video.duration);
         video.onloadedmetadata = () => setVideoProgress(video.currentTime, video.duration);
-        video.play().catch(() => {
-          if (!paused) scheduleNext(imageDuration);
-        });
+        video.play().then(() => {
+          if (!isCurrentSlide(slide) || paused || document.hidden) video.pause();
+        }).catch(() => {});
       } else if (slide.querySelector('[data-showcase-embed]')) {
         activateEmbed(slide, restart);
       } else {
-        scheduleNext(remaining || imageDuration);
+        const image = slide.querySelector('[data-showcase-image], [data-showcase-poster]');
+        const startClock = () => {
+          if (token !== activationToken || !isCurrentSlide(slide) || paused || document.hidden) return;
+          scheduleStill(remaining || STILL_DURATION);
+        };
+        if (image && !image.complete) {
+          image.addEventListener('load', startClock, { once: true });
+          image.addEventListener('error', startClock, { once: true });
+        } else if (image?.decode && image.naturalWidth > 0) {
+          image.decode().catch(() => {}).finally(startClock);
+        } else {
+          startClock();
+        }
       }
     };
 
-    const showSlide = (index) => {
-      pauseActiveMedia();
+    const showCurrentSlide = (previousIndex = null, direction = 'forward') => {
+      if (hasDisplayedSlide) pauseActiveMedia();
       clearTimer();
-      currentIndex = (index + slides.length) % slides.length;
+      currentIndex = order[cursor];
+      const slide = slides[currentIndex];
+      const outgoing = previousIndex === null ? null : slides[previousIndex];
       slides.forEach((slide, slideIndex) => {
         const active = slideIndex === currentIndex;
         slide.classList.toggle('is-active', active);
@@ -286,15 +389,46 @@
         slide.inert = !active;
         if (!active) slide.classList.remove('is-video-ready');
       });
+      animateTransition(outgoing, slide, direction);
       updateSlideSelection();
       setVideoProgress(0, 0);
-      remaining = imageDuration;
+      clearSegmentProgress();
+      remaining = STILL_DURATION;
       activateCurrentSlide(true);
+      hasDisplayedSlide = true;
       screen.dispatchEvent(new CustomEvent('showcase:slidechange', { detail: { slide } }));
     };
 
+    const nextSlide = () => {
+      if (!slides.length) return;
+      const previousIndex = currentIndex;
+      if (cursor === order.length - 1) {
+        order = shuffledOrder(previousIndex);
+        cursor = 0;
+      } else {
+        cursor += 1;
+      }
+      showCurrentSlide(previousIndex, 'forward');
+    }
+
     function advance() {
-      if (!paused && !document.hidden) showSlide((currentIndex + 1) % slides.length);
+      if (paused || document.hidden) return;
+      nextSlide();
+    }
+
+    const movePrevious = () => {
+      if (!slides.length) return;
+      const previousIndex = currentIndex;
+      cursor = (cursor - 1 + order.length) % order.length;
+      showCurrentSlide(previousIndex, 'backward');
+    };
+
+    const selectSlide = (index) => {
+      const position = order.indexOf(index);
+      if (position < 0) return;
+      const previousIndex = hasDisplayedSlide ? currentIndex : null;
+      cursor = position;
+      showCurrentSlide(previousIndex, 'forward');
     }
 
     const updateToggle = () => {
@@ -321,9 +455,9 @@
       });
     }
 
-    previous?.addEventListener('click', () => showSlide(currentIndex - 1));
-    next?.addEventListener('click', () => showSlide(currentIndex + 1));
-    segments.forEach((segment, index) => segment.addEventListener('click', () => showSlide(index)));
+    previous?.addEventListener('click', movePrevious);
+    next?.addEventListener('click', nextSlide);
+    segments.forEach((segment, index) => segment.addEventListener('click', () => selectSlide(index)));
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
@@ -334,7 +468,7 @@
       }
     });
 
-    showSlide(0);
+    showCurrentSlide();
   }
 
   const likeForms = Array.from(document.querySelectorAll('[data-project-like]'));
@@ -440,6 +574,7 @@
     showcaseScreen.addEventListener('showcase:slidechange', (event) => {
       updateShowcaseLike(event.detail.slide);
     });
+    updateShowcaseLike(slides.find((slide) => slide.classList.contains('is-active')));
   }
 
   const particleCanvas = document.querySelector('.footer-particles');

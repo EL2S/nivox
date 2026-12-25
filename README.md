@@ -6,7 +6,7 @@ NIVOX est un site vitrine Django avec un panneau privé pour gérer les réalisa
 
 - Python 3.11 ou plus récent (le projet est vérifié avec Python 3.13)
 - MySQL 8 ou MariaDB compatible, et les bibliothèques de développement MySQL nécessaires à `mysqlclient`
-- Node.js/npm uniquement pour mettre à jour les dépendances front-end. GSAP, Lenis et Lucide sont déjà fournis localement dans `static/vendor/`; les polices Google Fonts restent chargées depuis un service externe.
+- Node.js pour lancer les tests JavaScript, et npm pour mettre à jour les dépendances front-end. GSAP, Lenis et Lucide sont déjà fournis localement dans `static/vendor/`; les polices Google Fonts restent chargées depuis un service externe.
 
 ## Installation locale
 
@@ -46,9 +46,10 @@ Le mot de passe initial du super administrateur est demandé de manière interac
 python manage.py check
 python manage.py makemigrations --check --dry-run
 python manage.py test
+npm run test:js
 ```
 
-Les tests utilisent la base définie dans `config/settings.py`. Configurez une base de test dédiée (`DB_TEST_NAME`) et un utilisateur MySQL qui peut la créer et la supprimer. N’exécutez pas la suite contre une base contenant des données réelles.
+Les tests Django utilisent la base définie dans `config/settings.py`. Configurez une base de test dédiée (`DB_TEST_NAME`) et un utilisateur MySQL qui peut la créer et la supprimer. N’exécutez pas la suite contre une base contenant des données réelles. Les tests JavaScript du moteur de présentation utilisent le runner intégré à Node.js.
 
 ## Contenus et demandes
 
