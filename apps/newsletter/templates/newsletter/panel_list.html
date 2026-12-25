@@ -1,0 +1,26 @@
+{% extends "core/cms_base.html" %}
+{% block title %}Gestion de la newsletter{% endblock %}
+{% block panel_content %}
+<div class="panel-cms-heading"><div><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="mail-plus" aria-hidden="true"></i> RELATION ABONNÉS</p><h1>Gestion de la newsletter</h1><p>Recherchez les adresses et suivez leur statut d’inscription.</p></div></div>
+<section class="panel-dashboard-stats newsletter-admin-stats" aria-label="Statistiques newsletter">
+  <article class="panel-stat-card"><span class="panel-stat-icon"><i data-lucide="users-round" aria-hidden="true"></i></span><span class="panel-stat-label">Toutes les adresses</span><strong>{{ counts.total }}</strong><small>Enregistrées</small></article>
+  <article class="panel-stat-card"><span class="panel-stat-icon"><i data-lucide="mail-check" aria-hidden="true"></i></span><span class="panel-stat-label">Abonnés actifs</span><strong>{{ counts.active }}</strong><small>Inscription confirmée</small></article>
+  <article class="panel-stat-card"><span class="panel-stat-icon"><i data-lucide="mail-clock" aria-hidden="true"></i></span><span class="panel-stat-label">À confirmer</span><strong>{{ counts.pending }}</strong><small>Double opt-in en attente</small></article>
+  <article class="panel-stat-card panel-stat-card--quiet"><span class="panel-stat-icon"><i data-lucide="mail-minus" aria-hidden="true"></i></span><span class="panel-stat-label">Désabonnés</span><strong>{{ counts.unsubscribed }}</strong><small>Conservés dans l’historique</small></article>
+</section>
+<form class="panel-filter-form newsletter-admin-filters" method="get" role="search" aria-label="Rechercher des abonnés">
+  <label><span class="visually-hidden">Adresse e-mail</span><input type="search" name="q" value="{{ search_query }}" placeholder="Rechercher une adresse e-mail"></label>
+  <label><span class="visually-hidden">Statut de l’abonnement</span><select name="status"><option value="">Tous les statuts</option>{% for value, label in status_choices %}<option value="{{ value }}"{% if status_filter == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <button class="panel-submit" type="submit"><i data-lucide="search" aria-hidden="true"></i> Filtrer</button>
+  {% if search_query or status_filter %}<a class="panel-filter-reset" href="{% url 'newsletter_panel:list' %}">Effacer</a>{% endif %}
+</form>
+<form method="post" action="{% url 'newsletter_panel:action' %}">
+  {% csrf_token %}
+  <div class="newsletter-bulk-actions"><label><span class="visually-hidden">Action groupée</span><select name="action" required><option value="">Action groupée…</option><option value="unsubscribe">Désabonner les actifs sélectionnés</option><option value="delete">Supprimer définitivement la sélection</option></select></label><button class="panel-back-link" type="submit">Appliquer</button></div>
+  <div class="panel-cms-table-wrap"><table class="panel-cms-table newsletter-admin-table"><thead><tr><th><span class="visually-hidden">Sélection</span></th><th>Adresse e-mail</th><th>Statut</th><th>Inscrit le</th><th>Désabonné le</th><th>Action</th></tr></thead><tbody>
+    {% for subscriber in subscribers %}<tr><td><input class="newsletter-row-check" type="checkbox" name="selected" value="{{ subscriber.pk }}" aria-label="Sélectionner {{ subscriber.email }}"></td><td><strong>{{ subscriber.email }}</strong></td><td><span class="panel-cms-status{% if subscriber.status == 'active' %} is-published{% elif subscriber.status == 'pending' %} is-scheduled{% endif %}">{{ subscriber.get_status_display }}</span></td><td>{{ subscriber.date_subscribed|date:"d/m/Y à H:i"|default:"—" }}</td><td>{{ subscriber.date_unsubscribed|date:"d/m/Y à H:i"|default:"—" }}</td><td class="panel-cms-actions"><a class="panel-icon-action is-danger" href="{% url 'newsletter_panel:delete' subscriber.pk %}" aria-label="Supprimer {{ subscriber.email }}" title="Supprimer définitivement"><i data-lucide="trash-2" aria-hidden="true"></i></a></td></tr>
+    {% empty %}<tr><td class="panel-cms-empty" colspan="6"><div class="panel-cms-empty-state"><span class="panel-cms-empty-icon"><i data-lucide="mail-search" aria-hidden="true"></i></span><h2>Aucun abonné trouvé</h2><p>Modifiez votre recherche ou vos filtres.</p></div></td></tr>{% endfor %}
+  </tbody></table></div>
+</form>
+{% if page_obj.has_other_pages %}<nav class="panel-pagination" aria-label="Pagination des abonnés">{% if page_obj.has_previous %}<a href="?{% if search_query %}q={{ search_query|urlencode }}&amp;{% endif %}{% if status_filter %}status={{ status_filter|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Précédent</a>{% endif %}<span>Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a href="?{% if search_query %}q={{ search_query|urlencode }}&amp;{% endif %}{% if status_filter %}status={{ status_filter|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Suivant</a>{% endif %}</nav>{% endif %}
+{% endblock %}

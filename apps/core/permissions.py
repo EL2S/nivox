@@ -6,6 +6,7 @@ from apps.actualites.models import Article
 from apps.contacts.models import ContactMessage
 from apps.core.models import ActivityLog, SiteSettings
 from apps.portfolio.models import Project
+from apps.newsletter.models import NewsletterSubscriber
 
 SUPER_ADMIN = "Super Administrateur"
 EDITOR = "Responsable des réalisations et actualités"
@@ -25,6 +26,10 @@ def ensure_default_roles():
     editor.permissions.set([
         *permission_set(Project, ("view_project", "add_project", "change_project", "delete_project")),
         *permission_set(Article, ("view_article", "add_article", "change_article", "delete_article")),
+        *permission_set(NewsletterSubscriber, (
+            "view_newslettersubscriber", "add_newslettersubscriber",
+            "change_newslettersubscriber", "delete_newslettersubscriber", "manage_newsletter",
+        )),
         *permission_set(SiteSettings, ("view_panel_dashboard",)),
     ])
     settings_manager, _ = Group.objects.get_or_create(name=SETTINGS_MANAGER)

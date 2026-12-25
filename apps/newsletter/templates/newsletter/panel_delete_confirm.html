@@ -1,0 +1,9 @@
+{% extends "core/cms_base.html" %}
+{% block title %}Supprimer des adresses newsletter{% endblock %}
+{% block panel_content %}
+<section class="panel-delete-card"><p class="panel-eyebrow panel-eyebrow-blue"><i data-lucide="triangle-alert" aria-hidden="true"></i> CONFIRMATION</p><h1>Supprimer définitivement</h1>
+  <p>Cette action effacera{% if bulk_delete %} les adresses sélectionnées{% else %} cette adresse{% endif %} de la base de données. Elle ne peut pas être annulée.</p>
+  <ul class="newsletter-delete-list">{% for subscriber in subscribers %}<li>{{ subscriber.email }} <span>· {{ subscriber.get_status_display }}</span></li>{% endfor %}</ul>
+  <form method="post" action="{{ delete_url }}">{% csrf_token %}{% for pk in selected_ids %}<input type="hidden" name="selected" value="{{ pk }}">{% endfor %}<button class="panel-delete-button" type="submit"><i data-lucide="trash-2" aria-hidden="true"></i> Supprimer définitivement</button><a class="panel-back-link" href="{% url 'newsletter_panel:list' %}">Annuler</a></form>
+</section>
+{% endblock %}

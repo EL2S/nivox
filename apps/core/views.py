@@ -16,6 +16,7 @@ from django.views.decorators.http import require_POST
 from apps.actualites.models import Article
 from apps.contacts.models import ContactMessage
 from apps.portfolio.models import Project
+from apps.newsletter.models import NewsletterSubscriber
 from apps.core.audit import record_activity
 from apps.core.forms import (
     SiteSettingsForm, UserCreateForm, UserListFilterForm, UserUpdateForm,
@@ -101,6 +102,11 @@ def panel_dashboard(request):
     contact_stats = ContactMessage.objects.aggregate(
         total=Count("pk"), new=Count("pk", filter=Q(status=ContactMessage.Status.NEW)),
     ) if request.user.is_superuser or request.user.has_perm("contacts.manage_contact_messages") else {"total": 0, "new": 0}
+    can_manage_newsletter = request.user.is_superuser or request.user.has_perm("newsletter.manage_newsletter")
+    newsletter_stats = NewsletterSubscriber.objects.aggregate(
+        total=Count("pk"),
+        active=Count("pk", filter=Q(status=NewsletterSubscriber.Status.ACTIVE)),
+    ) if can_manage_newsletter else {"total": 0, "active": 0}
 
     recent_items = []
     if can_projects:
@@ -137,12 +143,14 @@ def panel_dashboard(request):
         "project_stats": project_stats,
         "article_stats": article_stats,
         "contact_stats": contact_stats,
+        "newsletter_stats": newsletter_stats,
         "recent_items": recent_items[:7],
         "can_manage_users": request.user.is_superuser,
         "can_manage_settings": request.user.is_superuser or request.user.has_perm("core.manage_site_settings"),
         "can_manage_projects": request.user.is_superuser or request.user.has_perm("portfolio.view_project"),
         "can_manage_articles": can_articles,
         "can_manage_contacts": request.user.is_superuser or request.user.has_perm("contacts.manage_contact_messages"),
+        "can_manage_newsletter": can_manage_newsletter,
         "can_manage_content": can_projects or can_articles,
         "can_add_project": request.user.is_superuser or request.user.has_perm("portfolio.add_project"),
         "can_add_article": request.user.is_superuser or request.user.has_perm("actualites.add_article"),

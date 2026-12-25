@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261225-newsletter">
   <script src="{% static 'vendor/lucide-1.94.0.umd.js' %}" defer></script>
   <script src="{% static 'vendor/gsap-3.15.1.min.js' %}" defer></script>
   <script src="{% static 'vendor/ScrollTrigger-3.15.1.min.js' %}" defer></script>
@@ -140,7 +140,7 @@
 
       <div class="contact-form-panel">
         {% if messages %}
-          {% for message in messages %}<p class="contact-alert contact-alert--{{ message.tags }}" role="status" aria-live="polite"><i data-lucide="circle-check" aria-hidden="true"></i>{{ message }}</p>{% endfor %}
+          {% for message in messages %}{% if "newsletter" not in message.tags %}<p class="contact-alert contact-alert--{{ message.tags }}" role="status" aria-live="polite"><i data-lucide="circle-check" aria-hidden="true"></i>{{ message }}</p>{% endif %}{% endfor %}
         {% endif %}
         {% if contact_form.non_field_errors %}<div class="contact-alert contact-alert--error" role="alert">{{ contact_form.non_field_errors }}</div>{% endif %}
         <form class="contact-form" action="{% url 'contacts:envoyer' %}" method="post">
@@ -185,6 +185,27 @@
           {% for error in contact_form.privacy_consent.errors %}<p class="field-error consent-error">{{ error }}</p>{% endfor %}
           <button class="button contact-submit" type="submit">Envoyer ma demande <i data-lucide="arrow-up-right" aria-hidden="true"></i></button>
           <p class="form-note">Les champs marqués d’un astérisque sont obligatoires.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="newsletter-section" id="newsletter" aria-labelledby="newsletter-title">
+    <div class="container newsletter-layout">
+      <div class="newsletter-copy">
+        <p class="eyebrow eyebrow-blue">Restons en contact <span class="eyebrow-rule"></span></p>
+        <h2 id="newsletter-title">Restez informé de<br><em>l’actualité NIVOX.</em></h2>
+        <p>Recevez nos dernières actualités, conseils et nouveautés directement dans votre boîte mail.</p>
+      </div>
+      <div class="newsletter-form-panel">
+        {% for message in messages %}{% if "newsletter" in message.tags %}<p class="newsletter-alert newsletter-alert--{{ message.level_tag }}" role="status" aria-live="polite">{{ message }}</p>{% endif %}{% endfor %}
+        <form class="newsletter-form" method="post" action="{% url 'newsletter:subscribe' %}">
+          {% csrf_token %}
+          <div class="newsletter-honeypot" aria-hidden="true"><label for="id_newsletter_website">Ne pas remplir</label><input id="id_newsletter_website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
+          <label class="sr-only" for="id_newsletter_email">Votre adresse e-mail</label>
+          <div class="newsletter-input-row"><input id="id_newsletter_email" type="email" name="email" autocomplete="email" maxlength="254" placeholder="Votre adresse e-mail" required><button type="submit">S’abonner <i data-lucide="arrow-right" aria-hidden="true"></i></button></div>
+          <label class="newsletter-consent"><input type="checkbox" name="consent" required><span>J’accepte de recevoir les actualités NIVOX par e-mail. Je peux me désabonner à tout moment.</span></label>
+          <p class="newsletter-privacy"><i data-lucide="lock-keyhole" aria-hidden="true"></i> Votre adresse e-mail reste confidentielle. Vous pouvez vous désabonner à tout moment.</p>
         </form>
       </div>
     </div>

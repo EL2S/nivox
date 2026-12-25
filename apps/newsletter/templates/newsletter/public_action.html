@@ -1,0 +1,18 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#071321"><meta name="robots" content="noindex, nofollow">
+  <title>{{ page_title }} — NIVOX</title>
+  <link rel="icon" type="image/png" href="{% static 'images/fiveicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <script src="{% static 'vendor/lucide-1.94.0.umd.js' %}" defer></script><script src="{% static 'js/site.js' %}" defer></script>
+</head>
+<body><a class="skip-link" href="#contenu">Aller au contenu</a>
+  {% with active_nav="" %}{% include "partials/site_header.html" %}{% endwith %}
+  <main id="contenu" class="newsletter-action-page"><section class="newsletter-action-card"><p class="eyebrow eyebrow-blue">Newsletter NIVOX <span class="eyebrow-rule"></span></p><h1>{{ page_title }}</h1><p>{{ page_copy }}</p>
+    {% if action_url %}<form method="post" action="{{ action_url }}">{% csrf_token %}<button class="button" type="submit">{{ button_label }} <i data-lucide="arrow-right" aria-hidden="true"></i></button></form>{% endif %}
+    <a class="newsletter-action-back" href="{% url 'pages:accueil' %}">Retour au site NIVOX <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+  </section></main>
+  {% include "partials/site_footer.html" %}
+</body></html>

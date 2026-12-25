@@ -6,9 +6,11 @@ from django.urls import include, path
 urlpatterns = [
     path("panel/realisations/", include("apps.portfolio.panel_urls")),
     path("panel/actualites/", include("apps.actualites.panel_urls")),
+    path("panel/newsletter/", include("apps.newsletter.panel_urls")),
     path("panel/", include("apps.core.urls")),
     path("realisations/", include("apps.portfolio.urls")),
     path("actualites/", include("apps.actualites.urls")),
+    path("newsletter/", include("apps.newsletter.urls")),
     path("", include("apps.contacts.urls")),
     path("", include("apps.pages.urls")),
 ]
