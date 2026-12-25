@@ -2,7 +2,8 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{ article.excerpt }}"><meta name="theme-color" content="#071321">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{ article.excerpt|striptags|truncatechars:160 }}"><meta name="theme-color" content="#071321">
+  <meta property="og:type" content="article"><meta property="og:site_name" content="NIVOX"><meta property="og:title" content="{{ article.title }} — NIVOX"><meta property="og:description" content="{{ article.excerpt|striptags|truncatechars:200 }}">{% if article.cover %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ article.cover.url }}">{% endif %}
   <title>{{ article.title }} — Actualités NIVOX</title><link rel="icon" type="image/png" href="{% static 'images/fiveicon.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="{% static 'css/site.css' %}">
   <script src="{% static 'vendor/lucide-1.94.0.umd.js' %}" defer></script><script src="{% static 'vendor/gsap-3.15.1.min.js' %}" defer></script><script src="{% static 'vendor/ScrollTrigger-3.15.1.min.js' %}" defer></script><script src="{% static 'vendor/lenis-1.3.31.min.js' %}" defer></script><script src="{% static 'js/site.js' %}" defer></script>
@@ -10,8 +11,21 @@
 <body><a class="skip-link" href="#contenu">Aller au contenu</a>
   {% with active_nav="actualites" %}{% include "partials/site_header.html" %}{% endwith %}
   <main id="contenu" class="article-page">
-    <header class="article-heading{% if article.cover %} article-heading--with-cover{% endif %}"><div class="container"><a class="text-link" href="{% url 'actualites:liste' %}"><i data-lucide="arrow-left" aria-hidden="true"></i> Toutes les actualités</a>{% if article.cover %}<div class="article-cover article-cover--hero" data-reveal="fade"><img src="{{ article.cover.url }}" alt="{{ article.cover_alt }}" fetchpriority="high"></div>{% endif %}<div class="article-heading-copy"><p class="eyebrow eyebrow-blue" data-reveal="fade">{{ article.get_category_display }} <span class="eyebrow-rule"></span></p><h1 data-reveal="words">{{ article.title }}</h1><p class="article-excerpt" data-reveal="fade">{{ article.excerpt }}</p><time datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|date:"d F Y" }}</time></div></div></header>
+    <header class="article-heading">
+      <div class="container article-heading-inner">
+        <nav class="project-breadcrumb article-breadcrumb" aria-label="Fil d’Ariane"><a href="{% url 'pages:accueil' %}">Accueil</a><span aria-hidden="true">/</span><a href="{% url 'actualites:liste' %}">Actualités</a><span aria-hidden="true">/</span><span aria-current="page">{{ article.get_category_display }}</span></nav>
+        <div class="article-heading-copy">
+          <p class="eyebrow eyebrow-blue" data-reveal="fade">{{ article.get_category_display }} <span class="eyebrow-rule"></span></p>
+          <h1 data-reveal="words">{{ article.title }}</h1>
+          <p class="article-excerpt" data-reveal="fade">{{ article.excerpt }}</p>
+          <div class="article-byline"><time datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|date:"d F Y" }}</time><span aria-hidden="true">·</span><span>{{ article.reading_minutes }} min de lecture</span></div>
+        </div>
+      </div>
+    </header>
+    {% if article.cover %}<figure class="article-cover-stage"><div class="container"><img src="{{ article.cover.url }}" alt="{{ article.cover_alt }}" fetchpriority="high" decoding="async"><figcaption>{{ article.get_category_display }} · Journal NIVOX</figcaption></div></figure>{% endif %}
     <article class="section article-body"><div class="container"><div class="article-copy">{{ article.body|linebreaks }}</div></div></article>
+    {% if related_articles %}<section class="article-related"><div class="container"><div class="article-related-heading"><div><p class="eyebrow eyebrow-blue">Dans la même rubrique <span class="eyebrow-rule"></span></p><h2>À lire aussi</h2></div><a class="text-link" href="{% url 'actualites:liste' %}?category={{ article.category|urlencode }}">Voir la rubrique <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div><div class="article-related-grid">{% for related in related_articles %}<article class="article-related-card">{% if related.cover %}<a class="article-related-image" href="{% url 'actualites:detail' related.slug %}" tabindex="-1" aria-hidden="true"><img src="{{ related.cover.url }}" alt="" loading="lazy" decoding="async"></a>{% endif %}<p class="article-related-meta"><span>{{ related.get_category_display }}</span><time datetime="{{ related.published_at|date:'Y-m-d' }}">{{ related.published_at|date:"d F Y" }}</time></p><h3><a href="{% url 'actualites:detail' related.slug %}">{{ related.title }}</a></h3><p>{{ related.excerpt }}</p><a class="text-link" href="{% url 'actualites:detail' related.slug %}">Lire · {{ related.reading_minutes }} min <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></article>{% endfor %}</div></div></section>{% endif %}
+    <nav class="article-end-links" aria-label="Navigation de l’article"><div class="container"><a class="text-link" href="{% url 'actualites:liste' %}"><i data-lucide="arrow-left" aria-hidden="true"></i> Toutes les actualités</a></div></nav>
     <section class="collection-bottom-cta"><div class="container"><p class="eyebrow eyebrow-blue">Continuons la conversation <span class="eyebrow-rule"></span></p><h2>Une idée en tête ?<br><em>On vous écoute.</em></h2><a class="button" href="{% url 'pages:accueil' %}#contact">Nous contacter <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div></section>
   </main>
   {% include "partials/site_footer.html" %}

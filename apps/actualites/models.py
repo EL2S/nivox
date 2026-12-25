@@ -1,3 +1,5 @@
+from math import ceil
+
 from django.db import models
 from django.utils import timezone
 
@@ -38,3 +40,9 @@ class Article(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def reading_minutes(self):
+        """Estimate reading time from the stored article text at 220 wpm."""
+        word_count = len(self.body.split())
+        return max(1, ceil(word_count / 220))
