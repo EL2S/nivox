@@ -98,6 +98,8 @@ class PanelRoleAndSettingsTests(TestCase):
         self.assertEqual(dashboard.status_code, 200)
         self.assertContains(dashboard, 'class="panel-sidebar"')
         self.assertContains(dashboard, 'class="panel-sidebar-toggle"')
+        self.assertContains(dashboard, 'alt="NIVOX"')
+        self.assertNotContains(dashboard, "ESPACE DE GESTION")
 
     def test_shared_sidebar_has_ordered_links_and_header_has_no_navigation(self):
         self.client.force_login(self.superadmin)
