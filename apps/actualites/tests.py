@@ -1,5 +1,7 @@
 from datetime import timedelta
 
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -18,6 +20,57 @@ class PublicArticleTests(TestCase):
         }
         values.update(overrides)
         return Article.objects.create(title=title, **values)
+
+    def test_video_articles_accept_a_valid_youtube_link_and_build_a_private_embed(self):
+        article = Article(
+            title="Vidéo NIVOX", excerpt="Présentation vidéo", body="Contenu",
+            media_type=Article.MediaType.VIDEO,
+            video_url="https://youtu.be/abcdefghijk",
+        )
+
+        article.clean()
+
+        self.assertEqual(article.video_embed_url, "https://www.youtube-nocookie.com/embed/abcdefghijk")
+
+    def test_video_articles_require_one_supported_source_and_validate_upload_signature(self):
+        missing_source = Article(title="Vidéo", media_type=Article.MediaType.VIDEO)
+        with self.assertRaises(ValidationError) as raised:
+            missing_source.clean()
+        self.assertIn("video_file", raised.exception.message_dict)
+
+        invalid_file = Article(
+            title="Vidéo", media_type=Article.MediaType.VIDEO,
+            video_file=SimpleUploadedFile("clip.mp4", b"not a video", content_type="video/mp4"),
+        )
+        with self.assertRaises(ValidationError) as raised:
+            invalid_file.clean()
+        self.assertIn("video_file", raised.exception.message_dict)
+
+        invalid_link = Article(
+            title="Vidéo", media_type=Article.MediaType.VIDEO,
+            video_url="https://youtube.com.attacker.example/video",
+        )
+        with self.assertRaises(ValidationError) as raised:
+            invalid_link.clean()
+        self.assertIn("video_url", raised.exception.message_dict)
+
+    def test_video_article_detail_renders_uploaded_video_and_provider_embed(self):
+        uploaded = self.create_article(
+            "Fichier vidéo", media_type=Article.MediaType.VIDEO,
+            video_file="actualites/videos/fichier.mp4",
+        )
+        response = self.client.get(reverse("actualites:detail", kwargs={"slug": uploaded.slug}))
+        self.assertContains(response, "<video", html=False)
+        self.assertContains(response, "/media/actualites/videos/fichier.mp4")
+
+        embedded = self.create_article(
+            "Vidéo YouTube", media_type=Article.MediaType.VIDEO,
+            video_url="https://youtu.be/abcdefghijk",
+        )
+        response = self.client.get(reverse("actualites:detail", kwargs={"slug": embedded.slug}))
+        self.assertContains(response, "<iframe", html=False)
+        self.assertContains(response, "https://www.youtube-nocookie.com/embed/abcdefghijk")
+        self.assertContains(response, "Vidéo ·")
 
     def test_only_published_articles_with_reached_publish_date_are_public(self):
         now = timezone.now()

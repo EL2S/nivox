@@ -30,11 +30,11 @@
 
         {% if featured_article %}
           <article class="news-featured" data-reveal="fade">
-            <a class="news-featured-visual{% if not featured_article.cover %} is-empty{% endif %}" href="{% url 'actualites:detail' featured_article.slug %}" aria-label="Lire {{ featured_article.title }}">
-              {% if featured_article.cover %}<img src="{{ featured_article.cover.url }}" alt="{{ featured_article.cover_alt }}" fetchpriority="high" decoding="async">{% else %}<i data-lucide="newspaper" aria-hidden="true"></i>{% endif %}
-              <span class="news-featured-visual-link"><i data-lucide="arrow-up-right" aria-hidden="true"></i></span>
+            <a class="news-featured-visual{% if not featured_article.cover %} is-empty{% endif %}" href="{% url 'actualites:detail' featured_article.slug %}" aria-label="{% if featured_article.media_type == 'video' %}Voir la vidéo{% else %}Lire{% endif %} : {{ featured_article.title }}">
+              {% if featured_article.cover %}<img src="{{ featured_article.cover.url }}" alt="{{ featured_article.cover_alt }}" fetchpriority="high" decoding="async">{% elif featured_article.media_type == 'video' %}<i data-lucide="circle-play" aria-hidden="true"></i>{% else %}<i data-lucide="newspaper" aria-hidden="true"></i>{% endif %}
+              <span class="news-featured-visual-link"><i data-lucide="{% if featured_article.media_type == 'video' %}play{% else %}arrow-up-right{% endif %}" aria-hidden="true"></i></span>
             </a>
-            <div class="news-featured-copy"><p class="news-featured-kicker"><span>À la une</span><span>{{ featured_article.get_category_display }}</span></p><h2><a href="{% url 'actualites:detail' featured_article.slug %}">{{ featured_article.title }}</a></h2><p class="news-featured-excerpt">{{ featured_article.excerpt }}</p><div class="news-featured-meta"><time datetime="{{ featured_article.published_at|date:'Y-m-d' }}">{{ featured_article.published_at|date:"d F Y" }}</time><span aria-hidden="true">·</span><span>{{ featured_article.reading_minutes }} min de lecture</span></div><a class="news-read-link" href="{% url 'actualites:detail' featured_article.slug %}">Lire l’article <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
+            <div class="news-featured-copy"><p class="news-featured-kicker"><span>À la une</span><span>{{ featured_article.get_category_display }}</span>{% if featured_article.media_type == 'video' %}<span>Vidéo</span>{% endif %}</p><h2><a href="{% url 'actualites:detail' featured_article.slug %}">{{ featured_article.title }}</a></h2><p class="news-featured-excerpt">{{ featured_article.excerpt }}</p><div class="news-featured-meta"><time datetime="{{ featured_article.published_at|date:'Y-m-d' }}">{{ featured_article.published_at|date:"d F Y" }}</time><span aria-hidden="true">·</span><span>{{ featured_article.reading_minutes }} min de lecture</span></div><a class="news-read-link" href="{% url 'actualites:detail' featured_article.slug %}">{% if featured_article.media_type == 'video' %}Voir la vidéo{% else %}Lire l’article{% endif %} <i data-lucide="arrow-up-right" aria-hidden="true"></i></a></div>
           </article>
         {% endif %}
 
@@ -42,10 +42,10 @@
           <div class="news-editorial-grid" data-stagger>
             {% for article in articles %}
               <article class="news-editorial-card">
-                <a class="news-editorial-image{% if not article.cover %} is-empty{% endif %}" href="{% url 'actualites:detail' article.slug %}" tabindex="-1" aria-hidden="true">{% if article.cover %}<img src="{{ article.cover.url }}" alt="" loading="lazy" decoding="async">{% else %}<i data-lucide="newspaper" aria-hidden="true"></i>{% endif %}<span><i data-lucide="arrow-up-right" aria-hidden="true"></i></span></a>
-                <div class="news-editorial-meta"><span>{{ article.get_category_display }}</span><time datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|date:"d F Y" }}</time></div>
+                <a class="news-editorial-image{% if not article.cover %} is-empty{% endif %}" href="{% url 'actualites:detail' article.slug %}" tabindex="-1" aria-hidden="true">{% if article.cover %}<img src="{{ article.cover.url }}" alt="" loading="lazy" decoding="async">{% elif article.media_type == 'video' %}<i data-lucide="circle-play" aria-hidden="true"></i>{% else %}<i data-lucide="newspaper" aria-hidden="true"></i>{% endif %}<span><i data-lucide="{% if article.media_type == 'video' %}play{% else %}arrow-up-right{% endif %}" aria-hidden="true"></i></span></a>
+                <div class="news-editorial-meta"><span>{{ article.get_category_display }}{% if article.media_type == 'video' %} · Vidéo{% endif %}</span><time datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|date:"d F Y" }}</time></div>
                 <h3><a href="{% url 'actualites:detail' article.slug %}">{{ article.title }}</a></h3><p>{{ article.excerpt }}</p>
-                <a class="news-editorial-link" href="{% url 'actualites:detail' article.slug %}">Lire · {{ article.reading_minutes }} min <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+                <a class="news-editorial-link" href="{% url 'actualites:detail' article.slug %}">{% if article.media_type == 'video' %}Voir la vidéo{% else %}Lire{% endif %} · {{ article.reading_minutes }} min <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
               </article>
             {% endfor %}
           </div>
